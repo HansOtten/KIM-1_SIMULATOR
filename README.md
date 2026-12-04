@@ -1,6 +1,6 @@
 # KIM-1 Simulator
 
-Hans Otten, 2019-2023, Version 1.3.4. Latest version at [http://retro.hansotten.nl](http://retro.hansotten.nl)
+Hans Otten, Eduardo Casino 2019-2026, Version 2.4.0. 
 
 Changelog at bottom.
 
