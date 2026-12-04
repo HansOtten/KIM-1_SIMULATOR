@@ -1,0 +1,80 @@
+object FFillmemory: TFFillmemory
+  Left = 216
+  Height = 178
+  Top = 494
+  Width = 289
+  Caption = 'Fill Memory'
+  ClientHeight = 178
+  ClientWidth = 289
+  OnCreate = FormCreate
+  LCLVersion = '3.8.0.0'
+  object BFillMove: TButton
+    Left = 91
+    Height = 30
+    Top = 109
+    Width = 63
+    Caption = 'Fill'
+    TabOrder = 4
+    OnClick = BFillMoveClick
+  end
+  object EFillStart: TEdit
+    Left = 91
+    Height = 23
+    Top = 20
+    Width = 63
+    Alignment = taCenter
+    TabOrder = 0
+    OnEditingDone = EFillStartEditingDone
+  end
+  object EFillEnd: TEdit
+    Left = 195
+    Height = 23
+    Top = 20
+    Width = 65
+    Alignment = taCenter
+    TabOrder = 1
+    OnEditingDone = EFillEndEditingDone
+  end
+  object BFillClear: TButton
+    Left = 195
+    Height = 30
+    Top = 110
+    Width = 65
+    Caption = 'Clear'
+    TabOrder = 3
+    OnClick = BFillClearClick
+  end
+  object LFillFrom: TLabel
+    Left = 21
+    Height = 15
+    Top = 20
+    Width = 28
+    Caption = 'From'
+    ParentColor = False
+  end
+  object LTo: TLabel
+    Left = 170
+    Height = 15
+    Top = 20
+    Width = 11
+    Caption = 'to'
+    ParentColor = False
+  end
+  object EFillbyte: TEdit
+    Left = 91
+    Height = 23
+    Top = 64
+    Width = 46
+    Alignment = taCenter
+    TabOrder = 2
+    OnEditingDone = EFillbyteEditingDone
+  end
+  object LFillbyte: TLabel
+    Left = 21
+    Height = 15
+    Top = 66
+    Width = 41
+    Caption = 'Fill byte'
+    ParentColor = False
+  end
+end

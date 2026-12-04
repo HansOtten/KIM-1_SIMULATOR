@@ -1,0 +1,91 @@
+object Fprofiler: TFprofiler
+  Left = 42
+  Height = 667
+  Top = 237
+  Width = 1387
+  HorzScrollBar.Page = 1370
+  VertScrollBar.Page = 650
+  AutoScroll = True
+  Caption = 'Fprofiler'
+  ClientHeight = 650
+  ClientWidth = 1370
+  OnActivate = FormActivate
+  OnCreate = FormCreate
+  LCLVersion = '3.8.0.0'
+  object gprofiler: TStringGrid
+    Left = 24
+    Height = 824
+    Top = 24
+    Width = 1240
+    Align = alCustom
+    ColCount = 17
+    DefaultColWidth = 70
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -13
+    Font.Name = 'Segoe UI'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    ParentFont = False
+    RowCount = 33
+    ScrollBars = ssNone
+    TabOrder = 0
+  end
+  object bexitprofiler: TButton
+    Left = 1312
+    Height = 33
+    Top = 808
+    Width = 131
+    Caption = 'Exit'
+    TabOrder = 1
+    OnClick = bexitprofilerClick
+  end
+  object brefresh: TButton
+    Left = 1312
+    Height = 33
+    Top = 736
+    Width = 131
+    Caption = 'Refresh'
+    TabOrder = 2
+    OnClick = brefreshClick
+  end
+  object bclearprofiler: TButton
+    Left = 1312
+    Height = 33
+    Top = 656
+    Width = 131
+    Caption = 'Clear profiler'
+    TabOrder = 3
+    OnClick = bclearprofilerClick
+  end
+  object bSaveProfiler: TButton
+    Left = 1312
+    Height = 33
+    Top = 584
+    Width = 131
+    Caption = 'Save profiler data'
+    TabOrder = 4
+    OnClick = bSaveProfilerClick
+  end
+  object cprofile: TCheckBox
+    Left = 1312
+    Height = 25
+    Top = 504
+    Width = 77
+    Caption = 'Profiling'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    ParentFont = False
+    TabOrder = 5
+    OnChange = cprofileClick
+    OnClick = cprofileClick
+  end
+  object ProfilerSaveDialog: TSaveDialog
+    Left = 1352
+    Top = 112
+  end
+end

@@ -1,0 +1,640 @@
+object FwatchBreak: TFwatchBreak
+  Left = 1182
+  Height = 478
+  Top = 303
+  Width = 590
+  HorzScrollBar.Page = 564
+  VertScrollBar.Page = 445
+  AutoScroll = True
+  Caption = 'Watches and Breakpoints'
+  ClientHeight = 478
+  ClientWidth = 590
+  OnActivate = FormActivate
+  OnCreate = FormCreate
+  LCLVersion = '3.8.0.0'
+  object ewatch1: TEdit
+    Left = 36
+    Height = 23
+    Top = 56
+    Width = 99
+    TabOrder = 0
+    Text = 'ewatch1'
+    OnEditingDone = ewatch1EditingDone
+  end
+  object ewatch2: TEdit
+    Left = 36
+    Height = 23
+    Top = 88
+    Width = 99
+    TabOrder = 2
+    Text = 'ewatch2'
+    OnEditingDone = ewatch2EditingDone
+  end
+  object ewatch3: TEdit
+    Left = 36
+    Height = 23
+    Top = 120
+    Width = 99
+    TabOrder = 4
+    Text = 'ewatch3'
+    OnEditingDone = ewatch3EditingDone
+  end
+  object ewatch4: TEdit
+    Left = 36
+    Height = 23
+    Top = 152
+    Width = 99
+    TabOrder = 6
+    Text = 'ewatch4'
+    OnEditingDone = ewatch4EditingDone
+  end
+  object ewatch5: TEdit
+    Left = 36
+    Height = 23
+    Top = 184
+    Width = 99
+    TabOrder = 8
+    Text = 'ewatch5'
+    OnEditingDone = ewatch5EditingDone
+  end
+  object ewatch6: TEdit
+    Left = 36
+    Height = 23
+    Top = 216
+    Width = 99
+    TabOrder = 10
+    Text = 'ewatch6'
+    OnEditingDone = ewatch6EditingDone
+  end
+  object ewatch7: TEdit
+    Left = 36
+    Height = 23
+    Top = 251
+    Width = 99
+    TabOrder = 12
+    Text = 'ewatch7'
+    OnEditingDone = ewatch7EditingDone
+  end
+  object ewatch8: TEdit
+    Left = 36
+    Height = 23
+    Top = 284
+    Width = 99
+    TabOrder = 14
+    Text = 'ewatch8'
+    OnEditingDone = ewatch8EditingDone
+  end
+  object ewatch9: TEdit
+    Left = 36
+    Height = 23
+    Top = 320
+    Width = 99
+    TabOrder = 16
+    Text = 'ewatch9'
+    OnEditingDone = ewatch9EditingDone
+  end
+  object ewatch10: TEdit
+    Left = 36
+    Height = 23
+    Top = 352
+    Width = 99
+    TabOrder = 18
+    Text = 'ewatch10'
+    OnEditingDone = ewatch10EditingDone
+  end
+  object bclearwatches: TButton
+    Left = 36
+    Height = 36
+    Top = 409
+    Width = 132
+    Caption = 'Clear watchpoints'
+    TabOrder = 40
+    OnClick = bclearwatchesClick
+  end
+  object bclearbreaks: TButton
+    Left = 217
+    Height = 36
+    Top = 409
+    Width = 131
+    Caption = 'Clear breakpoints'
+    TabOrder = 41
+    OnClick = bclearbreaksClick
+  end
+  object ebreak1: TEdit
+    Left = 217
+    Height = 23
+    Top = 56
+    Width = 99
+    TabOrder = 20
+    Text = 'ebreak1'
+    OnEditingDone = ebreak1EditingDone
+  end
+  object cwatch1: TCheckBox
+    Left = 151
+    Height = 19
+    Top = 56
+    Width = 24
+    Caption = '1'
+    TabOrder = 1
+    OnEditingDone = cwatch1EditingDone
+  end
+  object cwatch2: TCheckBox
+    Left = 151
+    Height = 19
+    Top = 88
+    Width = 24
+    Caption = '2'
+    TabOrder = 3
+    OnEditingDone = cwatch2EditingDone
+  end
+  object cwatch3: TCheckBox
+    Left = 151
+    Height = 19
+    Top = 120
+    Width = 24
+    Caption = '3'
+    TabOrder = 5
+    OnEditingDone = cwatch3EditingDone
+  end
+  object cwatch4: TCheckBox
+    Left = 151
+    Height = 19
+    Top = 152
+    Width = 24
+    Caption = '4'
+    TabOrder = 7
+    OnEditingDone = cwatch4EditingDone
+  end
+  object cwatch5: TCheckBox
+    Left = 151
+    Height = 19
+    Top = 184
+    Width = 24
+    Caption = '5'
+    TabOrder = 9
+    OnEditingDone = cwatch5EditingDone
+  end
+  object cwatch6: TCheckBox
+    Left = 152
+    Height = 19
+    Top = 216
+    Width = 24
+    Caption = '6'
+    TabOrder = 11
+    OnEditingDone = cwatch6EditingDone
+  end
+  object cwatch7: TCheckBox
+    Left = 151
+    Height = 19
+    Top = 248
+    Width = 24
+    Caption = '7'
+    TabOrder = 13
+    OnEditingDone = cwatch7EditingDone
+  end
+  object cwatch8: TCheckBox
+    Left = 151
+    Height = 19
+    Top = 284
+    Width = 24
+    Caption = '8'
+    TabOrder = 15
+    OnEditingDone = cwatch8EditingDone
+  end
+  object cwatch9: TCheckBox
+    Left = 151
+    Height = 19
+    Top = 320
+    Width = 24
+    Caption = '9'
+    TabOrder = 17
+    OnEditingDone = cwatch9EditingDone
+  end
+  object cwatch10: TCheckBox
+    Left = 151
+    Height = 19
+    Top = 352
+    Width = 30
+    Caption = '10'
+    TabOrder = 19
+    OnEditingDone = cwatch10EditingDone
+  end
+  object cbreak1: TCheckBox
+    Left = 329
+    Height = 19
+    Top = 56
+    Width = 24
+    Caption = '1'
+    TabOrder = 21
+    OnEditingDone = cbreak1EditingDone
+  end
+  object bexitwatch: TButton
+    Left = 409
+    Height = 36
+    Top = 409
+    Width = 131
+    Caption = 'Exit'
+    TabOrder = 43
+    OnClick = bexitwatchClick
+  end
+  object ebreak2: TEdit
+    Left = 216
+    Height = 23
+    Top = 88
+    Width = 99
+    TabOrder = 22
+    Text = 'ebreak2'
+    OnEditingDone = ebreak2EditingDone
+  end
+  object ebreak3: TEdit
+    Left = 217
+    Height = 23
+    Top = 120
+    Width = 99
+    TabOrder = 24
+    Text = 'ebreak3'
+    OnEditingDone = ebreak3EditingDone
+  end
+  object ebreak4: TEdit
+    Left = 217
+    Height = 23
+    Top = 152
+    Width = 99
+    TabOrder = 26
+    Text = 'ebreak4'
+    OnEditingDone = ebreak4EditingDone
+  end
+  object ebreak5: TEdit
+    Left = 216
+    Height = 23
+    Top = 184
+    Width = 99
+    TabOrder = 28
+    Text = 'ebreak5'
+    OnEditingDone = ebreak5EditingDone
+  end
+  object ebreak6: TEdit
+    Left = 217
+    Height = 23
+    Top = 216
+    Width = 99
+    TabOrder = 30
+    Text = 'ebreak6'
+    OnEditingDone = ebreak6EditingDone
+  end
+  object ebreak7: TEdit
+    Left = 217
+    Height = 23
+    Top = 251
+    Width = 99
+    TabOrder = 32
+    Text = 'ebreak7'
+    OnEditingDone = ebreak7EditingDone
+  end
+  object ebreak8: TEdit
+    Left = 216
+    Height = 23
+    Top = 284
+    Width = 99
+    TabOrder = 34
+    Text = 'ebreak8'
+    OnEditingDone = ebreak8EditingDone
+  end
+  object ebreak9: TEdit
+    Left = 217
+    Height = 23
+    Top = 320
+    Width = 99
+    TabOrder = 36
+    Text = 'ebreak9'
+    OnEditingDone = ebreak9EditingDone
+  end
+  object ebreak10: TEdit
+    Left = 217
+    Height = 23
+    Top = 352
+    Width = 99
+    TabOrder = 38
+    Text = 'ebreak10'
+    OnEditingDone = ebreak10EditingDone
+  end
+  object cbreak2: TCheckBox
+    Left = 329
+    Height = 19
+    Top = 88
+    Width = 24
+    Caption = '2'
+    TabOrder = 23
+    OnEditingDone = cbreak2EditingDone
+  end
+  object cbreak3: TCheckBox
+    Left = 329
+    Height = 19
+    Top = 120
+    Width = 24
+    Caption = '3'
+    TabOrder = 25
+    OnEditingDone = cbreak3EditingDone
+  end
+  object cbreak4: TCheckBox
+    Left = 329
+    Height = 19
+    Top = 152
+    Width = 24
+    Caption = '4'
+    TabOrder = 27
+    OnEditingDone = cbreak4EditingDone
+  end
+  object cbreak5: TCheckBox
+    Left = 329
+    Height = 19
+    Top = 184
+    Width = 24
+    Caption = '5'
+    TabOrder = 29
+    OnEditingDone = cbreak5EditingDone
+  end
+  object cbreak6: TCheckBox
+    Left = 329
+    Height = 19
+    Top = 216
+    Width = 24
+    Caption = '6'
+    TabOrder = 31
+    OnEditingDone = cbreak6EditingDone
+  end
+  object cbreak7: TCheckBox
+    Left = 329
+    Height = 19
+    Top = 251
+    Width = 24
+    Caption = '7'
+    TabOrder = 33
+    OnEditingDone = cbreak7EditingDone
+  end
+  object cbreak8: TCheckBox
+    Left = 329
+    Height = 19
+    Top = 288
+    Width = 24
+    Caption = '8'
+    TabOrder = 35
+    OnEditingDone = cbreak8EditingDone
+  end
+  object cbreak9: TCheckBox
+    Left = 329
+    Height = 19
+    Top = 320
+    Width = 24
+    Caption = '9'
+    TabOrder = 37
+    OnEditingDone = cbreak9EditingDone
+  end
+  object cbreak10: TCheckBox
+    Left = 329
+    Height = 19
+    Top = 352
+    Width = 30
+    Caption = '10'
+    TabOrder = 39
+    OnEditingDone = cbreak10EditingDone
+  end
+  object lwatches: TLabel
+    Left = 38
+    Height = 15
+    Top = 13
+    Width = 70
+    Caption = 'Watchpoints'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -12
+    Font.Name = 'Segoe UI'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object lwatches1: TLabel
+    Left = 216
+    Height = 15
+    Top = 13
+    Width = 67
+    Caption = 'Breakpoints'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -12
+    Font.Name = 'Segoe UI'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object lenabled: TLabel
+    Left = 151
+    Height = 15
+    Top = 13
+    Width = 42
+    Caption = 'Enabled'
+    ParentColor = False
+  end
+  object lenabled1: TLabel
+    Left = 329
+    Height = 15
+    Top = 13
+    Width = 42
+    Caption = 'Enabled'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -12
+    Font.Name = 'Segoe UI'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    ParentColor = False
+    ParentFont = False
+  end
+  object lwatchpoints: TLabel
+    Left = 400
+    Height = 15
+    Top = 13
+    Width = 50
+    Caption = 'Register '
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -12
+    Font.Name = 'Segoe UI'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object lenabledregisters: TLabel
+    Left = 480
+    Height = 15
+    Top = 13
+    Width = 42
+    Caption = 'Enabled'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -12
+    Font.Name = 'Segoe UI'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    ParentColor = False
+    ParentFont = False
+  end
+  object eregpointA: TEdit
+    Left = 409
+    Height = 23
+    Top = 53
+    Width = 47
+    TabOrder = 44
+    Text = 'eregpointA'
+    OnEditingDone = eregpointAEditingDone
+  end
+  object cwatchregA: TCheckBox
+    Left = 480
+    Height = 19
+    Top = 53
+    Width = 26
+    Caption = 'A'
+    TabOrder = 45
+    OnEditingDone = cwatchregAEditingDone
+  end
+  object eregpointX: TEdit
+    Left = 409
+    Height = 23
+    Top = 85
+    Width = 47
+    TabOrder = 46
+    Text = 'eregpointX'
+    OnEditingDone = eregpointXEditingDone
+  end
+  object eregpointY: TEdit
+    Left = 409
+    Height = 23
+    Top = 117
+    Width = 47
+    TabOrder = 48
+    Text = 'eregpointY'
+    OnEditingDone = eregpointYEditingDone
+  end
+  object cwatchregX: TCheckBox
+    Left = 480
+    Height = 19
+    Top = 85
+    Width = 25
+    Caption = 'X'
+    TabOrder = 47
+    OnEditingDone = cwatchregXEditingDone
+  end
+  object cwatchregY: TCheckBox
+    Left = 480
+    Height = 19
+    Top = 117
+    Width = 25
+    Caption = 'Y'
+    TabOrder = 49
+    OnEditingDone = cwatchregYEditingDone
+  end
+  object bclearRegisters: TButton
+    Left = 408
+    Height = 36
+    Top = 189
+    Width = 131
+    Caption = 'Clear Registers '
+    TabOrder = 42
+    OnClick = bclearRegistersClick
+  end
+  object Label1: TLabel
+    Left = 400
+    Height = 15
+    Top = 29
+    Width = 68
+    Caption = 'watchpoints'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -12
+    Font.Name = 'Segoe UI'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object eregpointSP: TEdit
+    Left = 409
+    Height = 23
+    Top = 149
+    Width = 47
+    TabOrder = 50
+    Text = 'eregpointSP'
+    OnEditingDone = eregpointSPEditingDone
+  end
+  object cwatchregSP: TCheckBox
+    Left = 480
+    Height = 19
+    Top = 149
+    Width = 84
+    Caption = 'Stackpointer'
+    TabOrder = 51
+    OnEditingDone = cwatchregSPEditingDone
+  end
+  object ctrace: TCheckBox
+    Left = 408
+    Height = 25
+    Top = 227
+    Width = 81
+    Caption = 'Trace log'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    ParentFont = False
+    TabOrder = 52
+    OnChange = ctraceChange
+    OnClick = ctraceClick
+  end
+  object cprofile: TCheckBox
+    Left = 408
+    Height = 25
+    Top = 313
+    Width = 77
+    Caption = 'Profiling'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    ParentFont = False
+    TabOrder = 53
+    OnChange = cprofileChange
+  end
+  object bviewpofiler: TButton
+    Left = 409
+    Height = 38
+    Top = 352
+    Width = 130
+    Caption = 'View profiler hits'
+    TabOrder = 54
+    OnClick = bviewpofilerClick
+  end
+  object btracelogdir: TButton
+    Left = 409
+    Height = 34
+    Top = 263
+    Width = 131
+    Caption = 'Trace log folder'
+    TabOrder = 55
+    OnClick = btracelogdirClick
+  end
+  object DialogLogfiles: TSelectDirectoryDialog
+    Left = 366
+    Top = 407
+  end
+end

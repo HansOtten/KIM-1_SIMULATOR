@@ -1,0 +1,70 @@
+object Floadk1008: TFloadk1008
+  Left = 1289
+  Height = 397
+  Top = 308
+  Width = 458
+  Caption = 'Load K-1008 image from C Header file'
+  ClientHeight = 397
+  ClientWidth = 458
+  OnClose = FormClose
+  OnCreate = FormCreate
+  LCLVersion = '3.8.0.0'
+  object mk1008loadstatus: TMemo
+    Left = 45
+    Height = 209
+    Top = 153
+    Width = 305
+    Lines.Strings = (
+      'mk1008loadstatus'
+    )
+    TabOrder = 0
+  end
+  object Bloadk1008: TButton
+    Left = 42
+    Height = 49
+    Top = 89
+    Width = 154
+    Caption = 'Load K-1008 C header '
+    TabOrder = 1
+    OnClick = Bloadk1008Click
+  end
+  object bintok1008: TButton
+    Left = 215
+    Height = 48
+    Top = 85
+    Width = 135
+    Caption = 'Load into memory'
+    TabOrder = 2
+    OnClick = bintok1008Click
+  end
+  object ECheaderfilename: TEdit
+    Left = 45
+    Height = 23
+    Top = 39
+    Width = 302
+    ReadOnly = True
+    TabOrder = 3
+  end
+  object LK1008filename: TLabel
+    Left = 42
+    Height = 15
+    Top = 13
+    Width = 115
+    Caption = 'Name of C header file'
+    ParentColor = False
+  end
+  object Button1: TButton
+    Left = 371
+    Height = 23
+    Top = 39
+    Width = 42
+    Caption = '...'
+    TabOrder = 4
+    OnClick = Button1Click
+  end
+  object OpenDialogK1008: TOpenDialog
+    Filter = 'All files|*.h'
+    Left = 378
+    Top = 181
+  end
+end

@@ -1,0 +1,92 @@
+object fFileSelector: TfFileSelector
+  Left = -3
+  Height = 393
+  Top = 354
+  Width = 354
+  Caption = 'Select File'
+  ClientHeight = 393
+  ClientWidth = 354
+  LCLVersion = '3.8.0.0'
+  object lblTitle: TLabel
+    Left = 10
+    Height = 15
+    Top = 10
+    Width = 62
+    Caption = 'Select a file:'
+    ParentColor = False
+  end
+  object lbFiles: TListBox
+    Left = 10
+    Height = 320
+    Top = 30
+    Width = 244
+    ItemHeight = 0
+    TabOrder = 0
+    OnClick = lbFilesClick
+    OnDblClick = lbFilesDblClick
+  end
+  object btnOpen: TButton
+    Left = 264
+    Height = 25
+    Top = 356
+    Width = 80
+    Caption = 'Open'
+    ModalResult = 1
+    TabOrder = 1
+    OnClick = btnOpenClick
+  end
+  object btnCancel: TButton
+    Left = 264
+    Height = 25
+    Top = 36
+    Width = 80
+    Caption = 'Cancel'
+    ModalResult = 2
+    TabOrder = 2
+  end
+  object cbFileFilter: TComboBox
+    Left = 10
+    Height = 24
+    Top = 356
+    Width = 244
+    ItemHeight = 18
+    ItemIndex = 0
+    Items.Strings = (
+      'Disk image files (*.dsk, *.img, *.bin)'
+      'All files'
+    )
+    Style = csOwnerDrawFixed
+    TabOrder = 3
+    Text = 'Disk image files (*.dsk, *.img, *.bin)'
+    OnChange = cbFileFilterChange
+    OnDrawItem = cbFileFilterDrawItem
+    OnSelect = cbFileFilterSelect
+  end
+  object btnNew: TButton
+    Left = 264
+    Height = 25
+    Top = 326
+    Width = 80
+    Caption = 'New..'
+    TabOrder = 4
+    OnClick = btnNewClick
+  end
+  object btnDelete: TButton
+    Left = 264
+    Height = 25
+    Top = 296
+    Width = 80
+    Caption = 'Delete'
+    TabOrder = 5
+    OnClick = btnDeleteClick
+  end
+  object btnRename: TButton
+    Left = 264
+    Height = 25
+    Top = 266
+    Width = 80
+    Caption = 'Rename...'
+    TabOrder = 6
+    OnClick = btnRenameClick
+  end
+end

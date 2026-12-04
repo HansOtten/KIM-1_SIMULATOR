@@ -1,0 +1,90 @@
+object fDiskMountDialog: TfDiskMountDialog
+  Left = 401
+  Height = 200
+  Top = 267
+  Width = 335
+  Caption = 'Mount Disk'
+  ClientHeight = 200
+  ClientWidth = 335
+  LCLVersion = '4.0.0.4'
+  object lblTitle: TLabel
+    Left = 20
+    Height = 17
+    Top = 15
+    Width = 41
+    Caption = 'Disk 0'
+    ParentColor = False
+  end
+  object lblFilename: TLabel
+    Left = 20
+    Height = 17
+    Top = 50
+    Width = 70
+    Caption = 'Image file:'
+    ParentColor = False
+  end
+  object edtFilename: TEdit
+    Left = 20
+    Height = 25
+    Top = 70
+    Width = 260
+    ReadOnly = True
+    TabOrder = 0
+  end
+  object btnSelectFile: TButton
+    Left = 290
+    Height = 23
+    Top = 70
+    Width = 26
+    Caption = '...'
+    TabOrder = 1
+    OnClick = btnSelectFileClick
+  end
+  object cbReadOnly: TCheckBox
+    Left = 20
+    Height = 21
+    Top = 100
+    Width = 88
+    Caption = 'Read only'
+    TabOrder = 2
+    OnChange = cbReadOnlyChange
+  end
+  object btnMount: TButton
+    Left = 24
+    Height = 25
+    Top = 152
+    Width = 80
+    Caption = 'Mount'
+    TabOrder = 3
+    OnClick = btnMountClick
+  end
+  object btnUnmount: TButton
+    Left = 120
+    Height = 25
+    Top = 152
+    Width = 80
+    Caption = 'Unmount'
+    TabOrder = 4
+    Visible = False
+    OnClick = btnUnmountClick
+  end
+  object btnApply: TButton
+    Left = 24
+    Height = 25
+    Top = 152
+    Width = 80
+    Caption = 'Apply'
+    TabOrder = 5
+    Visible = False
+    OnClick = btnApplyClick
+  end
+  object btnCancel: TButton
+    Left = 230
+    Height = 25
+    Top = 152
+    Width = 80
+    Caption = 'Cancel'
+    TabOrder = 6
+    OnClick = btnCancelClick
+  end
+end

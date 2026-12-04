@@ -1,0 +1,130 @@
+object fcolors: Tfcolors
+  Left = 565
+  Height = 226
+  Top = 415
+  Width = 438
+  Caption = 'Color scheme'
+  ClientHeight = 226
+  ClientWidth = 438
+  LCLVersion = '4.6.0.0'
+  OnClose = FormClose
+  object lblShowColorScheme: TLabel
+    Left = 24
+    Height = 140
+    Top = 24
+    Width = 200
+    Alignment = taCenter
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    AutoSize = False
+    Caption = 'KIM1'
+    Color = 329988
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = 10222267
+    Font.Height = -48
+    Font.Name = 'Courier New'
+    Font.Pitch = fpFixed
+    Layout = tlCenter
+    ParentColor = False
+    ParentFont = False
+    Transparent = False
+  end
+  object leSchemeName: TLabeledEdit
+    Left = 336
+    Height = 21
+    Top = 24
+    Width = 80
+    EditLabel.Height = 21
+    EditLabel.Width = 89
+    EditLabel.Caption = 'Scheme name:'
+    LabelPosition = lpLeft
+    TabOrder = 0
+    Text = 'schemeName'
+  end
+  object cbFontColor: TColorButton
+    Left = 248
+    Height = 25
+    Top = 64
+    Width = 48
+    BorderWidth = 2
+    ButtonColorSize = 16
+    ButtonColor = 10222267
+    Color = clBlack
+    OnColorChanged = UpdatePreview
+  end
+  object cbBackgroundColor: TColorButton
+    Left = 248
+    Height = 25
+    Top = 99
+    Width = 48
+    BorderWidth = 2
+    ButtonColorSize = 16
+    ButtonColor = 329988
+    Color = clBlack
+    OnColorChanged = UpdatePreview
+  end
+  object Label1: TLabel
+    Left = 312
+    Height = 25
+    Top = 64
+    Width = 80
+    AutoSize = False
+    Caption = 'Font color'
+    Layout = tlCenter
+  end
+  object btDefaultScheme: TButton
+    Left = 208
+    Height = 26
+    Top = 184
+    Width = 125
+    AutoSize = True
+    Caption = 'Reset to defaults'
+    TabOrder = 1
+    OnClick = btDefaultSchemeClick
+  end
+  object Label2: TLabel
+    Left = 312
+    Height = 25
+    Top = 99
+    Width = 128
+    AutoSize = False
+    Caption = 'Background color'
+    Layout = tlCenter
+  end
+  object btSchemeApply: TButton
+    Left = 24
+    Height = 26
+    Top = 184
+    Width = 75
+    Caption = 'Apply'
+    TabOrder = 2
+    OnClick = btSchemeApplyClick
+  end
+  object btSchemeOK: TButton
+    Left = 112
+    Height = 26
+    Top = 184
+    Width = 75
+    Caption = 'OK'
+    TabOrder = 3
+    OnClick = btSchemeOKClick
+  end
+  object btSchemeCancel: TButton
+    Left = 341
+    Height = 26
+    Top = 184
+    Width = 75
+    Caption = 'Cancel'
+    TabOrder = 4
+    OnClick = btSchemeCancelClick
+  end
+  object btSwapColors: TButton
+    Left = 248
+    Height = 26
+    Top = 138
+    Width = 96
+    AutoSize = True
+    Caption = 'Swap colors'
+    TabOrder = 5
+    OnClick = btSwapColorsClick
+  end
+end

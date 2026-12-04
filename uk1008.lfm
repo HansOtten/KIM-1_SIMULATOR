@@ -1,0 +1,21 @@
+object FK1008: TFK1008
+  Left = 1010
+  Height = 271
+  Top = 408
+  Width = 367
+  BorderStyle = bsSingle
+  BorderWidth = 2
+  Caption = 'MTU K-1008'
+  ClientHeight = 271
+  ClientWidth = 367
+  Color = clBlack
+  OnCreate = FormCreate
+  LCLVersion = '3.8.0.0'
+  object PB1008: TPaintBox
+    Left = 10
+    Height = 200
+    Top = 10
+    Width = 320
+    OnPaint = PB1008Paint
+  end
+end

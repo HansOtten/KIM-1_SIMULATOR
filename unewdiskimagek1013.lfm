@@ -1,0 +1,137 @@
+object fNewDiskImageK1013: TfNewDiskImageK1013
+  Left = 524
+  Height = 181
+  Top = 201
+  Width = 397
+  Caption = 'New IMD disk image'
+  ClientHeight = 181
+  ClientWidth = 397
+  LCLVersion = '4.0.0.4'
+  object lblFilename: TLabel
+    Left = 20
+    Height = 17
+    Top = 20
+    Width = 64
+    Caption = 'Filename:'
+    ParentColor = False
+  end
+  object edtFilename: TEdit
+    Left = 20
+    Height = 25
+    Top = 40
+    Width = 356
+    TabOrder = 0
+  end
+  object lblTracks: TLabel
+    Left = 96
+    Height = 17
+    Top = 76
+    Width = 45
+    Caption = 'Tracks:'
+    ParentColor = False
+  end
+  object edtTracks: TEdit
+    Left = 92
+    Height = 25
+    Top = 96
+    Width = 56
+    TabOrder = 1
+  end
+  object lblSectors: TLabel
+    Left = 164
+    Height = 17
+    Top = 76
+    Width = 52
+    Caption = 'Sectors:'
+    ParentColor = False
+  end
+  object edtSectors: TEdit
+    Left = 164
+    Height = 25
+    Top = 96
+    Width = 56
+    TabOrder = 2
+  end
+  object lblFillPattern: TLabel
+    Left = 320
+    Height = 17
+    Top = 76
+    Width = 56
+    Caption = 'Fill byte:'
+    ParentColor = False
+  end
+  object edtFillPattern: TEdit
+    Left = 320
+    Height = 25
+    Top = 96
+    Width = 56
+    TabOrder = 3
+  end
+  object lblBPS: TLabel
+    Left = 236
+    Height = 17
+    Top = 76
+    Width = 29
+    Caption = 'BPS:'
+    ParentColor = False
+  end
+  object cbBPS: TComboBox
+    Left = 236
+    Height = 27
+    Top = 96
+    Width = 72
+    ItemHeight = 0
+    ItemIndex = 1
+    Items.Strings = (
+      '128'
+      '256'
+      '512'
+      '1024'
+      '2048'
+    )
+    TabOrder = 4
+    Text = '256'
+  end
+  object btnCreate: TButton
+    Left = 206
+    Height = 25
+    Top = 144
+    Width = 80
+    Caption = 'Create'
+    TabOrder = 5
+    OnClick = btnCreateClick
+  end
+  object btnCancel: TButton
+    Left = 296
+    Height = 25
+    Top = 144
+    Width = 80
+    Caption = 'Cancel'
+    ModalResult = 2
+    TabOrder = 6
+    OnClick = btnCancelClick
+  end
+  object cbCompressed: TCheckBox
+    Left = 20
+    Height = 21
+    Top = 144
+    Width = 104
+    Caption = 'Compressed'
+    TabOrder = 8
+  end
+  object lblSides: TLabel
+    Left = 20
+    Height = 17
+    Top = 76
+    Width = 39
+    Caption = 'Sides:'
+    ParentColor = False
+  end
+  object edtSides: TEdit
+    Left = 20
+    Height = 25
+    Top = 96
+    Width = 56
+    TabOrder = 7
+  end
+end

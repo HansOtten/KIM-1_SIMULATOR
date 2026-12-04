@@ -1,0 +1,737 @@
+object fsettings: Tfsettings
+  Left = 533
+  Height = 569
+  Top = 266
+  Width = 1125
+  Caption = 'Settings'
+  ClientHeight = 569
+  ClientWidth = 1125
+  OnActivate = FormActivate
+  OnCreate = FormCreate
+  LCLVersion = '3.8.0.0'
+  object Bsetdefaultworkingdir: TButton
+    Left = 24
+    Height = 39
+    Top = 8
+    Width = 214
+    Caption = 'Set default working folder'
+    TabOrder = 0
+    OnClick = BsetdefaultworkingdirClick
+  end
+  object bexit: TButton
+    Left = 24
+    Height = 39
+    Top = 520
+    Width = 214
+    Caption = 'Exit'
+    TabOrder = 1
+    OnClick = bexitClick
+  end
+  object RadioGroup1: TRadioGroup
+    Left = 24
+    Height = 84
+    Top = 58
+    Width = 214
+    AutoFill = True
+    Caption = 'Key input handling'
+    ChildSizing.LeftRightSpacing = 6
+    ChildSizing.EnlargeHorizontal = crsHomogenousChildResize
+    ChildSizing.EnlargeVertical = crsHomogenousChildResize
+    ChildSizing.ShrinkHorizontal = crsScaleChilds
+    ChildSizing.ShrinkVertical = crsScaleChilds
+    ChildSizing.Layout = cclLeftToRightThenTopToBottom
+    ChildSizing.ControlsPerLine = 1
+    ClientHeight = 64
+    ClientWidth = 210
+    OnClick = RadioGroup1Click
+    TabOrder = 2
+    object rbnormal: TRadioButton
+      Left = 6
+      Height = 32
+      Top = 0
+      Width = 198
+      Caption = 'Normal'
+      Checked = True
+      TabOrder = 0
+      TabStop = True
+      OnClick = rbnormalClick
+    end
+    object rbfocal: TRadioButton
+      Left = 6
+      Height = 32
+      Top = 32
+      Width = 198
+      Caption = 'Allow non-blocking'
+      TabOrder = 1
+      OnClick = rbfocalClick
+    end
+  end
+  object rgBaseVideoAddress: TRadioGroup
+    Left = 273
+    Height = 224
+    Top = 58
+    Width = 242
+    AutoFill = True
+    Caption = 'Base address MTU K-1008 Visible Memory'
+    ChildSizing.LeftRightSpacing = 6
+    ChildSizing.EnlargeHorizontal = crsHomogenousChildResize
+    ChildSizing.EnlargeVertical = crsHomogenousChildResize
+    ChildSizing.ShrinkHorizontal = crsScaleChilds
+    ChildSizing.ShrinkVertical = crsScaleChilds
+    ChildSizing.Layout = cclLeftToRightThenTopToBottom
+    ChildSizing.ControlsPerLine = 1
+    ClientHeight = 204
+    ClientWidth = 238
+    ItemIndex = 4
+    Items.Strings = (
+      '$2000 - $3FFF'
+      '$4000 - $5FFF'
+      '$6000 - $7FFF'
+      '$8000 - $9FFF'
+      '$A000 - $BFFF'
+      '$C000 - $DFFF'
+    )
+    OnClick = rgBaseVideoAddressClick
+    TabOrder = 3
+  end
+  object BK1008Enabled: TButton
+    Left = 273
+    Height = 39
+    Top = 8
+    Width = 243
+    Caption = 'Enable MTU K-1008 Visible Memory'
+    TabOrder = 4
+    OnClick = BK1008EnabledClick
+  end
+  object rgStretch: TRadioGroup
+    Left = 273
+    Height = 144
+    Top = 354
+    Width = 243
+    AutoFill = True
+    Caption = 'Stretch MTU K-1008 Visible Memory'
+    ChildSizing.LeftRightSpacing = 6
+    ChildSizing.EnlargeHorizontal = crsHomogenousChildResize
+    ChildSizing.EnlargeVertical = crsHomogenousChildResize
+    ChildSizing.ShrinkHorizontal = crsScaleChilds
+    ChildSizing.ShrinkVertical = crsScaleChilds
+    ChildSizing.Layout = cclLeftToRightThenTopToBottom
+    ChildSizing.ControlsPerLine = 1
+    ClientHeight = 124
+    ClientWidth = 239
+    ItemIndex = 1
+    Items.Strings = (
+      '1x'
+      '2x'
+      '3x'
+      'Original aspect ratio '
+    )
+    OnClick = rgStretchClick
+    TabOrder = 5
+  end
+  object BRefreshK1008: TButton
+    Left = 273
+    Height = 39
+    Top = 520
+    Width = 243
+    Caption = 'Refresh K-1008 Visible Memory'
+    TabOrder = 6
+    OnClick = BRefreshK1008Click
+  end
+  object Bwozmon: TButton
+    Left = 24
+    Height = 25
+    Top = 416
+    Width = 214
+    Caption = 'Load Wozmon at 1AA0'
+    TabOrder = 7
+    OnClick = BwozmonClick
+  end
+  object bTapeHookEnabled: TButton
+    Left = 843
+    Height = 39
+    Top = 8
+    Width = 258
+    Caption = 'Disable KIM Tape emulation'
+    TabOrder = 8
+    OnClick = bTapeHookEnabledClick
+  end
+  object bSetupSerialPort: TButton
+    Left = 24
+    Height = 25
+    Top = 344
+    Width = 214
+    Caption = 'Setup Serial Port'
+    TabOrder = 9
+    OnClick = bSetupSerialPortClick
+  end
+  object bUseSerialPort: TButton
+    Left = 24
+    Height = 25
+    Top = 376
+    Width = 214
+    Caption = 'Use Serial Port'
+    TabOrder = 10
+    OnClick = bUseSerialPortClick
+  end
+  object gbDiskMounts: TGroupBox
+    Left = 843
+    Height = 236
+    Top = 262
+    Width = 258
+    Caption = 'SDShield Disk mounts'
+    ClientHeight = 216
+    ClientWidth = 254
+    TabOrder = 11
+    object lblSDShieldDisk0: TLabel
+      Left = 228
+      Height = 15
+      Top = 32
+      Width = 10
+      Caption = '__'
+      ParentColor = False
+    end
+    object lblSDShieldDisk0Name: TLabel
+      Left = 8
+      Height = 15
+      Top = 8
+      Width = 34
+      Caption = 'Disk 0:'
+      ParentColor = False
+    end
+    object btnSDShieldDisk0: TButton
+      Left = 8
+      Height = 23
+      Top = 28
+      Width = 214
+      Caption = 'Mount'
+      TabOrder = 0
+      OnClick = btnSDShieldDisk0Click
+    end
+    object lblSDShieldDisk1Name: TLabel
+      Left = 8
+      Height = 15
+      Top = 60
+      Width = 34
+      Caption = 'Disk 1:'
+      ParentColor = False
+    end
+    object lblSDShieldDisk1: TLabel
+      Left = 228
+      Height = 15
+      Top = 85
+      Width = 10
+      Caption = '__'
+      ParentColor = False
+    end
+    object btnSDShieldDisk1: TButton
+      Left = 8
+      Height = 23
+      Top = 79
+      Width = 214
+      Caption = 'Mount'
+      TabOrder = 1
+      OnClick = btnSDShieldDisk1Click
+    end
+    object lblSDShieldDisk2Name: TLabel
+      Left = 8
+      Height = 15
+      Top = 112
+      Width = 34
+      Caption = 'Disk 2:'
+      ParentColor = False
+    end
+    object lblSDShieldDisk2: TLabel
+      Left = 228
+      Height = 15
+      Top = 138
+      Width = 10
+      Caption = '__'
+      ParentColor = False
+    end
+    object btnSDShieldDisk2: TButton
+      Left = 8
+      Height = 23
+      Top = 132
+      Width = 214
+      Caption = 'Mount'
+      TabOrder = 2
+      OnClick = btnSDShieldDisk2Click
+    end
+    object lblSDShieldDisk3Name: TLabel
+      Left = 8
+      Height = 15
+      Top = 164
+      Width = 34
+      Caption = 'Disk 3:'
+      ParentColor = False
+    end
+    object lblSDShieldDisk3: TLabel
+      Left = 228
+      Height = 15
+      Top = 190
+      Width = 10
+      Caption = '__'
+      ParentColor = False
+    end
+    object btnSDShieldDisk3: TButton
+      Left = 8
+      Height = 23
+      Top = 184
+      Width = 214
+      Caption = 'Mount'
+      TabOrder = 3
+      OnClick = btnSDShieldDisk3Click
+    end
+  end
+  object btnSaveConfigSDShield: TButton
+    Left = 843
+    Height = 39
+    Top = 520
+    Width = 258
+    Caption = 'Save SDShield mounts'
+    TabOrder = 15
+    OnClick = btnSaveConfigSDShieldClick
+  end
+  object SDShieldEnableButton: TButton
+    Left = 843
+    Height = 39
+    Top = 136
+    Width = 258
+    Caption = 'Enable Corsham SDShield emulation'
+    TabOrder = 12
+    OnClick = SDShieldEnableButtonClick
+  end
+  object lblSDShieldDiskImagesDir: TLabel
+    Left = 843
+    Height = 15
+    Top = 190
+    Width = 116
+    Caption = 'Disk images directory:'
+  end
+  object edtSDShieldDiskImagesDir: TEdit
+    Left = 843
+    Height = 23
+    Top = 214
+    Width = 220
+    TabOrder = 13
+    Text = 'edtSDShieldDiskImagesDir'
+    OnChange = edtSDShieldDiskImagesDirChange
+  end
+  object btnSelectSDShieldDiskImagesDir: TButton
+    Left = 1072
+    Height = 23
+    Top = 214
+    Width = 26
+    Caption = '...'
+    TabOrder = 14
+    OnClick = btnSelectSDShieldDiskImagesDirClick
+  end
+  object BK1013enabled: TButton
+    Left = 551
+    Height = 39
+    Top = 8
+    Width = 258
+    Caption = 'Enable MTU K-1013 emulation'
+    TabOrder = 16
+    OnClick = BK1013enabledClick
+  end
+  object gbBaseK1013Adresses: TGroupBox
+    Left = 551
+    Height = 77
+    Top = 58
+    Width = 258
+    Caption = 'Base addresses MTU K-1013 FDC'
+    ClientHeight = 57
+    ClientWidth = 254
+    TabOrder = 17
+    object cmbUserBlock: TComboBox
+      Left = 12
+      Height = 23
+      Top = 24
+      Width = 100
+      ItemHeight = 15
+      TabOrder = 0
+      Text = 'cmbUserBlock'
+      OnChange = cmbUserBlockChange
+      OnEnter = cmbUserBlockEnter
+    end
+    object cmbSystemBlock: TComboBox
+      Left = 140
+      Height = 23
+      Top = 24
+      Width = 100
+      ItemHeight = 15
+      TabOrder = 1
+      Text = 'cmbSystemBlock'
+      OnChange = cmbSystemBlockChange
+      OnEnter = cmbSystemBlockEnter
+    end
+    object lblUserRam: TLabel
+      Left = 12
+      Height = 15
+      Top = 4
+      Width = 55
+      Caption = 'User RAM:'
+    end
+    object lblSystemRam: TLabel
+      Left = 140
+      Height = 15
+      Top = 4
+      Width = 70
+      Caption = 'System RAM:'
+    end
+  end
+  object cbOptionSwitch: TCheckBox
+    Left = 553
+    Height = 19
+    Top = 152
+    Width = 128
+    Caption = 'Enable option switch'
+    TabOrder = 18
+    OnClick = cbOptionSwitchClick
+  end
+  object edtK1013DiskImagesDir: TEdit
+    Left = 553
+    Height = 23
+    Top = 214
+    Width = 220
+    TabOrder = 19
+    Text = 'edtK1013DiskImagesDir'
+    OnChange = edtK1013DiskImagesDirChange
+  end
+  object lblK1013DiskImagesDir: TLabel
+    Left = 553
+    Height = 15
+    Top = 190
+    Width = 116
+    Caption = 'Disk images directory:'
+  end
+  object btnSelectK1013DiskImagesDir: TButton
+    Left = 783
+    Height = 23
+    Top = 214
+    Width = 26
+    Caption = '...'
+    TabOrder = 20
+    OnClick = btnSelectK1013DiskImagesDirClick
+  end
+  object gbDiskMounts1: TGroupBox
+    Left = 551
+    Height = 236
+    Top = 262
+    Width = 258
+    Caption = 'K-1013 Disk mounts'
+    ClientHeight = 216
+    ClientWidth = 254
+    TabOrder = 21
+    object lblK1013Disk0: TLabel
+      Left = 228
+      Height = 15
+      Top = 32
+      Width = 10
+      Caption = '__'
+      ParentColor = False
+    end
+    object lblK1013Disk0Name: TLabel
+      Left = 8
+      Height = 15
+      Top = 8
+      Width = 34
+      Caption = 'Disk 0:'
+      ParentColor = False
+    end
+    object btnK1013Disk0: TButton
+      Left = 8
+      Height = 23
+      Top = 28
+      Width = 214
+      Caption = 'Mount'
+      TabOrder = 0
+      OnClick = btnK1013Disk0Click
+    end
+    object lblK1013Disk1Name: TLabel
+      Left = 8
+      Height = 15
+      Top = 60
+      Width = 34
+      Caption = 'Disk 1:'
+      ParentColor = False
+    end
+    object lblK1013Disk1: TLabel
+      Left = 228
+      Height = 15
+      Top = 85
+      Width = 10
+      Caption = '__'
+      ParentColor = False
+    end
+    object btnK1013Disk1: TButton
+      Left = 8
+      Height = 23
+      Top = 79
+      Width = 214
+      Caption = 'Mount'
+      TabOrder = 1
+      OnClick = btnK1013Disk1Click
+    end
+    object lblK1013Disk2Name: TLabel
+      Left = 8
+      Height = 15
+      Top = 112
+      Width = 34
+      Caption = 'Disk 2:'
+      ParentColor = False
+    end
+    object lblK1013Disk2: TLabel
+      Left = 228
+      Height = 15
+      Top = 138
+      Width = 10
+      Caption = '__'
+      ParentColor = False
+    end
+    object btnK1013Disk2: TButton
+      Left = 8
+      Height = 23
+      Top = 132
+      Width = 214
+      Caption = 'Mount'
+      TabOrder = 2
+      OnClick = btnK1013Disk2Click
+    end
+    object lblK1013Disk3Name: TLabel
+      Left = 8
+      Height = 15
+      Top = 164
+      Width = 34
+      Caption = 'Disk 3:'
+      ParentColor = False
+    end
+    object lblK1013Disk3: TLabel
+      Left = 228
+      Height = 15
+      Top = 190
+      Width = 10
+      Caption = '__'
+      ParentColor = False
+    end
+    object btnK1013Disk3: TButton
+      Left = 8
+      Height = 23
+      Top = 184
+      Width = 214
+      Caption = 'Mount'
+      TabOrder = 3
+      OnClick = btnK1013Disk3Click
+    end
+  end
+  object btnSaveConfigK1013: TButton
+    Left = 551
+    Height = 39
+    Top = 520
+    Width = 258
+    Caption = 'Save K-1013 mounts'
+    TabOrder = 22
+    OnClick = btnSaveConfigK1013Click
+  end
+  object BSlowDown: TButton
+    Left = 24
+    Height = 25
+    Top = 448
+    Width = 214
+    Caption = 'Slow down to 1 MHz'
+    TabOrder = 23
+    OnClick = BSlowDownClick
+  end
+  object gbConsoleColorScheme: TGroupBox
+    Left = 24
+    Height = 184
+    Top = 152
+    Width = 214
+    Caption = 'Console color scheme'
+    ClientHeight = 164
+    ClientWidth = 210
+    TabOrder = 24
+    object rbGreenScheme: TRadioButton
+      Left = 86
+      Height = 19
+      Top = 8
+      Width = 49
+      Caption = 'Green'
+      Checked = True
+      TabOrder = 0
+      TabStop = True
+      OnChange = rbSchemeChange
+    end
+    object rbAmberScheme: TRadioButton
+      Left = 86
+      Height = 19
+      Top = 48
+      Width = 54
+      Caption = 'Amber'
+      TabOrder = 1
+      OnChange = rbSchemeChange
+    end
+    object rbWhiteScheme: TRadioButton
+      Left = 86
+      Height = 19
+      Top = 88
+      Width = 49
+      Caption = 'White'
+      TabOrder = 2
+      OnChange = rbSchemeChange
+    end
+    object rbCustomScheme: TRadioButton
+      Left = 86
+      Height = 19
+      Top = 128
+      Width = 48
+      Caption = 'Night'
+      TabOrder = 3
+      OnChange = rbSchemeChange
+    end
+    object btnConfigCustomScheme: TButton
+      Left = 176
+      Height = 23
+      Hint = 'Modify color scheme'
+      Top = 128
+      Width = 26
+      Caption = '...'
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 4
+      OnClick = btnConfigCustomSchemeClick
+    end
+    object btnConfigWhiteScheme: TButton
+      Left = 176
+      Height = 23
+      Hint = 'Modify color scheme'
+      Top = 88
+      Width = 26
+      Caption = '...'
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 5
+      OnClick = btnConfigWhiteSchemeClick
+    end
+    object btnConfigAmberScheme: TButton
+      Left = 176
+      Height = 23
+      Hint = 'Modify color scheme'
+      Top = 48
+      Width = 26
+      Caption = '...'
+      TabOrder = 6
+      OnClick = btnConfigAmberSchemeClick
+    end
+    object btnConfigGreenScheme: TButton
+      Left = 176
+      Height = 23
+      Hint = 'Modify color scheme'
+      Top = 8
+      Width = 26
+      Caption = '...'
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 7
+      OnClick = btnConfigGreenSchemeClick
+    end
+    object lblGreenScheme: TLabel
+      Left = 6
+      Height = 40
+      Top = 0
+      Width = 75
+      Anchors = [akTop, akLeft, akRight, akBottom]
+      AutoSize = False
+      Caption = 'KIM1'#10'0000 00'
+      Color = 329988
+      Font.CharSet = ANSI_CHARSET
+      Font.Color = 10222267
+      Font.Height = -16
+      Font.Name = 'Courier New'
+      Font.Pitch = fpFixed
+      ParentColor = False
+      ParentFont = False
+      Transparent = False
+    end
+    object lblAmberScheme: TLabel
+      Left = 6
+      Height = 40
+      Top = 40
+      Width = 75
+      Anchors = [akTop, akLeft, akRight, akBottom]
+      AutoSize = False
+      Caption = 'KIM1'#10'0000 00'
+      Color = 263689
+      Font.CharSet = ANSI_CHARSET
+      Font.Color = 36863
+      Font.Height = -16
+      Font.Name = 'Courier New'
+      Font.Pitch = fpFixed
+      ParentColor = False
+      ParentFont = False
+      Transparent = False
+    end
+    object lblWhiteScheme: TLabel
+      Left = 6
+      Height = 40
+      Top = 80
+      Width = 75
+      Anchors = [akTop, akLeft, akRight, akBottom]
+      AutoSize = False
+      Caption = 'KIM1'#10'0000 00'
+      Color = 395013
+      Font.CharSet = ANSI_CHARSET
+      Font.Color = 15792110
+      Font.Height = -16
+      Font.Name = 'Courier New'
+      Font.Pitch = fpFixed
+      ParentColor = False
+      ParentFont = False
+      Transparent = False
+    end
+    object lblCustomScheme: TLabel
+      Left = 6
+      Height = 40
+      Top = 119
+      Width = 75
+      Anchors = [akTop, akLeft, akRight, akBottom]
+      AutoSize = False
+      Caption = 'KIM1'#10'0000 00'
+      Color = 2168591
+      Font.CharSet = ANSI_CHARSET
+      Font.Color = 13165035
+      Font.Height = -16
+      Font.Name = 'Courier New'
+      Font.Pitch = fpFixed
+      ParentColor = False
+      ParentFont = False
+      Transparent = False
+    end
+  end
+  object bResetDefaults: TButton
+    Left = 24
+    Height = 25
+    Top = 488
+    Width = 214
+    Caption = 'Reset defaults'
+    TabOrder = 25
+    OnClick = bResetDefaultsClick
+  end
+  object cbK1008UseConsoleColors: TCheckBox
+    Left = 280
+    Height = 19
+    Top = 312
+    Width = 116
+    Caption = 'Use console colors'
+    TabOrder = 26
+    OnClick = cbK1008UseConsoleColorsClick
+  end
+  object SelectDefaultDirectoryDialog: TSelectDirectoryDialog
+    Title = 'Select Disk Images Directory'
+    Options = []
+    Left = 36
+    Top = 572
+  end
+end

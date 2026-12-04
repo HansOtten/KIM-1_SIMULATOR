@@ -1,0 +1,631 @@
+object frriot: Tfrriot
+  Left = 295
+  Height = 521
+  Top = 252
+  Width = 642
+  HorzScrollBar.Page = 610
+  VertScrollBar.Page = 504
+  AutoScroll = True
+  Caption = 'RRIOT 6530-002 6530-003'
+  ClientHeight = 521
+  ClientWidth = 642
+  OnCreate = FormCreate
+  LCLVersion = '3.8.0.0'
+  object l6530002: TLabel
+    Left = 40
+    Height = 30
+    Top = 16
+    Width = 85
+    Caption = '6530-002'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -21
+    Font.Name = 'Segoe UI'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    ParentColor = False
+    ParentFont = False
+  end
+  object l6530003: TLabel
+    Left = 456
+    Height = 30
+    Top = 16
+    Width = 85
+    Caption = '6530-003'
+    Font.CharSet = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -21
+    Font.Name = 'Segoe UI'
+    Font.Pitch = fpVariable
+    Font.Quality = fqDraft
+    ParentColor = False
+    ParentFont = False
+  end
+  object lSAD: TLabel
+    Left = 40
+    Height = 15
+    Top = 72
+    Width = 49
+    Caption = '1740 SAD'
+    ParentColor = False
+  end
+  object eSAD: TEdit
+    Left = 160
+    Height = 23
+    Top = 72
+    Width = 26
+    TabOrder = 0
+    Text = 'eSAD'
+    OnEditingDone = eSADEditingDone
+  end
+  object lPADD: TLabel
+    Left = 40
+    Height = 15
+    Top = 136
+    Width = 57
+    Caption = '1741 PADD'
+    ParentColor = False
+  end
+  object lSBD: TLabel
+    Left = 40
+    Height = 15
+    Top = 168
+    Width = 48
+    Caption = '1742 SBD'
+    ParentColor = False
+  end
+  object lPBDD: TLabel
+    Left = 40
+    Height = 15
+    Top = 232
+    Width = 57
+    Caption = '1743 PBDD'
+    ParentColor = False
+  end
+  object ePADD: TEdit
+    Left = 160
+    Height = 23
+    Top = 136
+    Width = 26
+    TabOrder = 1
+    Text = 'ePADD'
+    OnEditingDone = ePADDEditingDone
+  end
+  object eSBD: TEdit
+    Left = 160
+    Height = 23
+    Top = 168
+    Width = 26
+    TabOrder = 2
+    Text = 'eSBD'
+    OnEditingDone = eSBDEditingDone
+  end
+  object ePBDD: TEdit
+    Left = 160
+    Height = 23
+    Top = 232
+    Width = 26
+    TabOrder = 3
+    Text = 'ePBDD'
+    OnEditingDone = ePBDDEditingDone
+  end
+  object lSAD2: TLabel
+    Left = 456
+    Height = 15
+    Top = 72
+    Width = 55
+    Caption = '1700 SAD2'
+    ParentColor = False
+  end
+  object eSAD2: TEdit
+    Left = 584
+    Height = 23
+    Top = 72
+    Width = 26
+    TabOrder = 4
+    Text = 'eSAD2'
+    OnEditingDone = eSAD2EditingDone
+  end
+  object lpadd2: TLabel
+    Left = 456
+    Height = 15
+    Top = 136
+    Width = 63
+    Caption = '1701 PADD2'
+    ParentColor = False
+  end
+  object lSBD2r: TLabel
+    Left = 455
+    Height = 15
+    Top = 200
+    Width = 83
+    Caption = '1702 SBD2 Read'
+    ParentColor = False
+  end
+  object lPBDD2: TLabel
+    Left = 455
+    Height = 15
+    Top = 232
+    Width = 63
+    Caption = '1703 PBDD2'
+    ParentColor = False
+  end
+  object ePADD2: TEdit
+    Left = 584
+    Height = 23
+    Top = 136
+    Width = 26
+    TabOrder = 5
+    Text = 'ePADD2'
+    OnEditingDone = ePADD2EditingDone
+  end
+  object eSBD2r: TEdit
+    Left = 584
+    Height = 23
+    Top = 200
+    Width = 26
+    ReadOnly = True
+    TabOrder = 6
+    Text = 'eSBD2r'
+  end
+  object ePBDD2: TEdit
+    Left = 584
+    Height = 23
+    Top = 232
+    Width = 26
+    TabOrder = 7
+    Text = 'ePBDD2'
+    OnEditingDone = ePBDD2EditingDone
+  end
+  object lSADr: TLabel
+    Left = 40
+    Height = 15
+    Top = 104
+    Width = 75
+    Caption = '1740 SAD read'
+    ParentColor = False
+  end
+  object eSADr: TEdit
+    Left = 160
+    Height = 23
+    Top = 104
+    Width = 26
+    ReadOnly = True
+    TabOrder = 8
+    Text = 'eSADr'
+  end
+  object lSBDr: TLabel
+    Left = 40
+    Height = 15
+    Top = 200
+    Width = 74
+    Caption = '1742 SBD read'
+    ParentColor = False
+  end
+  object eSBDr: TEdit
+    Left = 160
+    Height = 23
+    Top = 200
+    Width = 26
+    ReadOnly = True
+    TabOrder = 9
+    Text = 'eSBDr'
+  end
+  object ls: TLabel
+    Left = 456
+    Height = 15
+    Top = 104
+    Width = 81
+    Caption = '1700 SAD2 read'
+    ParentColor = False
+  end
+  object eSAD2r: TEdit
+    Left = 584
+    Height = 23
+    Top = 104
+    Width = 26
+    ReadOnly = True
+    TabOrder = 10
+    Text = 'eSAD2r'
+  end
+  object lSBD2: TLabel
+    Left = 457
+    Height = 15
+    Top = 168
+    Width = 54
+    Caption = '1702 SBD2'
+    ParentColor = False
+  end
+  object eSBD2: TEdit
+    Left = 584
+    Height = 23
+    Top = 168
+    Width = 26
+    TabOrder = 11
+    Text = 'eSBD2'
+    OnEditingDone = eSBD2EditingDone
+  end
+  object brefrashrriot: TButton
+    Left = 288
+    Height = 48
+    Top = 456
+    Width = 104
+    Caption = 'Refresh RRIOT'
+    TabOrder = 12
+    OnClick = brefrashrriotClick
+  end
+  object lCLK1T1: TLabel
+    Left = 40
+    Height = 15
+    Top = 264
+    Width = 67
+    Caption = '1744 CLK1T1'
+    ParentColor = False
+  end
+  object eCLK1T1: TEdit
+    Left = 160
+    Height = 23
+    Top = 264
+    Width = 26
+    TabOrder = 13
+    Text = 'eCLK1T1'
+    OnEditingDone = eCLK1T1EditingDone
+  end
+  object lCLK8T1: TLabel
+    Left = 40
+    Height = 15
+    Top = 296
+    Width = 67
+    Caption = '1745 CLK8T1'
+    ParentColor = False
+  end
+  object eCLK8T1: TEdit
+    Left = 160
+    Height = 23
+    Top = 296
+    Width = 26
+    TabOrder = 14
+    Text = 'eCLK8T1'
+    OnEditingDone = eCLK8T1EditingDone
+  end
+  object lCLK64T1: TLabel
+    Left = 40
+    Height = 15
+    Top = 328
+    Width = 73
+    Caption = '1746 CLK64T1'
+    ParentColor = False
+  end
+  object eCLK64T1: TEdit
+    Left = 160
+    Height = 23
+    Top = 328
+    Width = 26
+    TabOrder = 15
+    Text = 'eCLK64T1'
+    OnEditingDone = eCLK64T1EditingDone
+  end
+  object lCLK1024T1: TLabel
+    Left = 40
+    Height = 15
+    Top = 360
+    Width = 92
+    Caption = '1747 CLKK1024T1'
+    ParentColor = False
+  end
+  object eCLK1024T1: TEdit
+    Left = 160
+    Height = 23
+    Top = 360
+    Width = 26
+    TabOrder = 16
+    Text = 'eCLK1024T1'
+    OnEditingDone = eCLK1024T1EditingDone
+  end
+  object lCLKRDI1: TLabel
+    Left = 40
+    Height = 15
+    Top = 392
+    Width = 69
+    Caption = '1747CLKRDI1'
+    ParentColor = False
+  end
+  object eCLKRDI1: TEdit
+    Left = 160
+    Height = 23
+    Top = 392
+    Width = 26
+    ReadOnly = True
+    TabOrder = 17
+    Text = 'eCLKRDI1'
+  end
+  object lCLKRDT1: TLabel
+    Left = 40
+    Height = 15
+    Top = 424
+    Width = 75
+    Caption = '1746 CLKRDT1'
+    ParentColor = False
+  end
+  object eCLKRDT1: TEdit
+    Left = 160
+    Height = 23
+    Top = 424
+    Width = 26
+    ReadOnly = True
+    TabOrder = 18
+    Text = 'eCLKRDT1'
+  end
+  object lCLK1T2: TLabel
+    Left = 457
+    Height = 15
+    Top = 264
+    Width = 67
+    Caption = '1704 CLK1T2'
+    ParentColor = False
+  end
+  object eCLK1T2: TEdit
+    Left = 584
+    Height = 23
+    Top = 264
+    Width = 26
+    TabOrder = 19
+    Text = 'eCLK1T2'
+    OnEditingDone = eCLK1T2EditingDone
+  end
+  object lCLK8T2: TLabel
+    Left = 456
+    Height = 15
+    Top = 296
+    Width = 67
+    Caption = '1705 CLK8T2'
+    ParentColor = False
+  end
+  object eCLK8T2: TEdit
+    Left = 584
+    Height = 23
+    Top = 296
+    Width = 26
+    TabOrder = 20
+    Text = 'eCLK8T2'
+    OnEditingDone = eCLK8T2EditingDone
+  end
+  object lCLK64T2: TLabel
+    Left = 457
+    Height = 15
+    Top = 328
+    Width = 73
+    Caption = '1706 CLK64T2'
+    ParentColor = False
+  end
+  object eCLK64T2: TEdit
+    Left = 584
+    Height = 23
+    Top = 328
+    Width = 26
+    TabOrder = 21
+    Text = 'eCLK64T2'
+    OnEditingDone = eCLK64T2EditingDone
+  end
+  object lCLK1204T2: TLabel
+    Left = 456
+    Height = 15
+    Top = 360
+    Width = 68
+    Caption = '1707 CLKKT2'
+    ParentColor = False
+  end
+  object eCLK1024T2: TEdit
+    Left = 584
+    Height = 23
+    Top = 360
+    Width = 26
+    TabOrder = 22
+    Text = 'eCLK1024T2'
+    OnEditingDone = eCLK1024T2EditingDone
+  end
+  object lCLKRDI2: TLabel
+    Left = 457
+    Height = 15
+    Top = 392
+    Width = 72
+    Caption = '1707 CLKRDI2'
+    ParentColor = False
+  end
+  object eCLKRDI2: TEdit
+    Left = 584
+    Height = 23
+    Top = 392
+    Width = 26
+    ReadOnly = True
+    TabOrder = 23
+    Text = 'eCLKRDI2'
+  end
+  object lCLKRDT2: TLabel
+    Left = 456
+    Height = 15
+    Top = 424
+    Width = 75
+    Caption = '1706 CLKRDT2'
+    ParentColor = False
+  end
+  object eCLKRDT2: TEdit
+    Left = 584
+    Height = 23
+    Top = 416
+    Width = 26
+    ReadOnly = True
+    TabOrder = 24
+    Text = 'eCLKRDT2'
+    OnEditingDone = eCLK1024T1EditingDone
+  end
+  object L74145: TLabel
+    Left = 288
+    Height = 15
+    Top = 296
+    Width = 78
+    Caption = '74145 PB1-PB4'
+    ParentColor = False
+  end
+  object Label1: TLabel
+    Left = 208
+    Height = 15
+    Top = 72
+    Width = 149
+    Caption = 'PA0 - PA6 LED segments a-g'
+    ParentColor = False
+  end
+  object l0003: TLabel
+    Left = 288
+    Height = 15
+    Top = 328
+    Width = 93
+    Caption = 'O0 - O3 keyboard'
+    ParentColor = False
+  end
+  object l4: TLabel
+    Left = 288
+    Height = 15
+    Top = 360
+    Width = 93
+    Caption = 'O4 - 09 LED 1 to 6'
+    ParentColor = False
+  end
+  object Cbsegmenta: TCheckBox
+    Left = 208
+    Height = 19
+    Top = 104
+    Width = 24
+    Caption = 'a'
+    TabOrder = 25
+  end
+  object Cbsegmentb: TCheckBox
+    Left = 240
+    Height = 19
+    Top = 104
+    Width = 25
+    Caption = 'b'
+    TabOrder = 26
+  end
+  object Cbsegmentc: TCheckBox
+    Left = 272
+    Height = 19
+    Top = 104
+    Width = 24
+    Caption = 'c'
+    TabOrder = 27
+  end
+  object Cbsegmentd: TCheckBox
+    Left = 304
+    Height = 19
+    Top = 104
+    Width = 25
+    Caption = 'd'
+    TabOrder = 28
+  end
+  object Cbsegmente: TCheckBox
+    Left = 336
+    Height = 19
+    Top = 104
+    Width = 24
+    Caption = 'e'
+    TabOrder = 29
+  end
+  object Cbsegmentf: TCheckBox
+    Left = 368
+    Height = 19
+    Top = 104
+    Width = 22
+    Caption = 'f'
+    TabOrder = 30
+  end
+  object Cbsegmentg: TCheckBox
+    Left = 400
+    Height = 19
+    Top = 104
+    Width = 25
+    Caption = 'g'
+    TabOrder = 31
+  end
+  object cbPA7ttyin: TCheckBox
+    Left = 208
+    Height = 19
+    Top = 136
+    Width = 76
+    Caption = 'PA7 TTY in'
+    TabOrder = 32
+    OnClick = cbPA7ttyinClick
+  end
+  object CbPB0TTYout: TCheckBox
+    Left = 208
+    Height = 19
+    Top = 168
+    Width = 86
+    Caption = 'PBO TTY out'
+    TabOrder = 33
+    OnClick = CbPB0TTYoutClick
+  end
+  object cbPB5control: TCheckBox
+    Left = 208
+    Height = 19
+    Top = 200
+    Width = 79
+    Caption = 'PB5 control'
+    TabOrder = 34
+    OnClick = cbPB5controlClick
+  end
+  object cbPB7audio: TCheckBox
+    Left = 208
+    Height = 19
+    Top = 232
+    Width = 109
+    Caption = 'PB7 Audio in/out'
+    TabOrder = 35
+    OnClick = cbPB7audioClick
+  end
+  object ePB1PB4: TEdit
+    Left = 208
+    Height = 23
+    Top = 296
+    Width = 42
+    TabOrder = 36
+    Text = 'ePB1PB4'
+    OnEditingDone = ePB1PB4EditingDone
+  end
+  object eO0O3: TEdit
+    Left = 208
+    Height = 23
+    Top = 328
+    Width = 43
+    ReadOnly = True
+    TabOrder = 37
+    Text = 'eO0O3'
+    OnEditingDone = eCLK1T1EditingDone
+  end
+  object eLEDdisplay6: TEdit
+    Left = 208
+    Height = 23
+    Top = 360
+    Width = 59
+    ReadOnly = True
+    TabOrder = 38
+    Text = 'eLEDdisplay6'
+    OnEditingDone = eCLK1T1EditingDone
+  end
+  object lLEDnumber: TLabel
+    Left = 248
+    Height = 15
+    Top = 400
+    Width = 92
+    Caption = 'LED digit number'
+    ParentColor = False
+  end
+  object Elednumber: TEdit
+    Left = 208
+    Height = 23
+    Top = 392
+    Width = 20
+    TabOrder = 39
+    Text = 'Elednumber'
+  end
+end
