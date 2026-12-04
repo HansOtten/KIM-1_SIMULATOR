@@ -79,7 +79,7 @@ The KIM-1 Simulator is a KIM-1 with:
 
 ### Windows
 
-Run `KIM1SIMsetup.exe` or place the files `KIM1SIM.EXE` + `KIM1Simulator.html` in a folder of choice.
+Run `KIM1SIMsetup.exe` or place the files `KIM1SIM.EXE` in a folder of choice.
 
 For high DPI screens change the Properties of `KIM1SIM.EXE`, Compatibility settings:
 
@@ -100,15 +100,13 @@ No extra packages are required, just a standard Lazarus.
 Open the project `KIM1SIM.LPI` and do Run - Build to get an executable.
 
 This works for macOS as has been reported. Compile on an Intel Mac, runs on Intel and M1.
-Note you need also `KIM1Simulator.html`.
-Also note you need the app (start this), the exe and the html if you move the version you can build with Lazarus.
+Also note you need the app (start this), the exe you move the version you can build with Lazarus.
 
 ### After installation
 
 Start the KIM-1 Simulator and choose Settings to
 
 - **set the default working directory**. Otherwise files may appear at locations you do not want!
-- select the keyboard layout in the console (German and US International for the moment)
 
 ## How to use as KIM-1
 
@@ -413,36 +411,9 @@ Printing disassembler:
 
 If and when the ACIA routines and other routines in the KIM1SIM ROM are altered you need to rebuild the `KIM1SIMrom.inc` file.
 Subfolder `romtoconst` contains the binary of the original KIM ROMs (`6530-002.bin`, `6530-003.bin`) and the additional ROM binary with ACIA routines (`kimsimrom.bin`).
-The `.inc` files for the compilation of the KIM1SIM, to be placed in the main folder, are created with the program `creatINC.exe`, a console application (source included here).
-Copy the three `.inc` files to the main folder and compile the KIM1SIM program again.
+The `.inc` files for the compilation of the KIM1SIM, to be placed in the main folder, are created with the program BINtoPascal , a console application.
+Copy the four `.inc` files to the main folder and compile the KIM1SIM program again.
 
-```
-D:\myfiles\development\kim-1 simulator\romtoconst\creatINC.exe
-kimrom002 include file created
-kimrom003 include file created
-kimsimrom include file created
-```
-
-### Folder KIM-1 assembler sources
-
-Here you find assembler sources of various tests. Assemble with TASM, included in the folder. See `TASM.HTML` for information.
-It is convenient to compile from an editor like Notepad++, plugin NPPEXEC, with command to create an Intel hex file:
-
-```
-"D:\myfiles\development\kim-1 simulator\KIM-1 assembler sources\tasm" -65 -x3 -g0 -s $(FILE_NAME) $(NAME_PART).ihex  $(NAME_PART).lst  -s $(NAME_PART).sym
-```
-
-or to create a binary file with:
-
-```
-"D:\myfiles\development\kim-1 simulator\KIM-1 assembler sources\tasm" -65 -x3 -g3 -s $(FILE_NAME) $(NAME_PART).bin  $(NAME_PART).lst  -s $(NAME_PART).sym
-```
-
-Note that also symbol files are generated which can be read in by the debugger in the KIM-1 Simulator.
-
-- `kim1sim6502test.asm`: The 65(C)02 test, a program that runs on the TTY console
-- `kimsimrom.asm`: the source of the KIM-1 Simulator ROM at $F000 with ACIA support for KIM-1 TTY in/out
-- Various snippets used to test the CPU emulation
 
 ## MTU K-1008 Visible Memory
 
