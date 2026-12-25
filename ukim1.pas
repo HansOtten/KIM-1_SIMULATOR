@@ -159,12 +159,18 @@ implementation
 
 uses
   u6502cpu, uconsole, umainkim1sim, udebugwindow,
-  utapeload, utapesave, uprofiler, uk1008  ;
+  utapeload, utapesave, uprofiler, uk1008, uttyrx  ;
 
 const
+  aCNTL30 = $17F2 ; { monitor TTY bit time count, low byte }
+  aCNTH30 = $17F3 ; { monitor TTY bit time count, high byte }
+
   {$I 6530-002.inc }
   {$I 6530-003.inc }
   {$I kimsimrom.inc }
+
+var
+  TtyRx : TTtyRxLine ;
 
  { RAM ROM I/O
 
@@ -257,6 +263,12 @@ begin
   TotalCycles := TotalCycles + cycles ;
   Timer002.Tick(cycles) ;
   Timer003.Tick(cycles) ;
+  if TtyRx.Tick(cycles)
+    then
+      { the TTY interface echoes what it receives while PB0 is high }
+      if (SBD and PBDD and $01) <> 0
+        then
+          OutChar(TtyRx.LastChar) ;
 end;
 
 procedure Onestep ;
@@ -294,6 +306,53 @@ begin
 end ;
 
 {$IFDEF KIM1}
+
+{ Cycles of one bit in the monitor GETCH loop, which waits with DELAY }
+function TtyBitTime : integer ;
+const
+  GetchCycles = 22 ;  { GETCH loop without DELAY }
+  DelayCycles = 23 ;  { DELAY without its loop, JSR and RTS included }
+  LoopCycles  = 14 ;  { one pass of the DELAY loop }
+  HighCycles  =  5 ;  { extra for each decrement of the high byte }
+var
+  CountL, CountH : integer ;
+begin
+  CountL := memory[aCNTL30] ;
+  CountH := memory[aCNTH30] ;
+  TtyBitTime := GetchCycles + DelayCycles
+                + LoopCycles * (256 * CountH + CountL + 1)
+                + HighCycles * (CountH + 1) ;
+end ;
+
+{ PA7 in bit 7, when a program reads the port }
+function ReadTtyLine : byte ;
+begin
+  if TTY_on
+    then
+      begin
+        TtyRx.NoteRead ;
+        if TtyRx.Listening and KeyAvailable and (not TtyRx.Active)
+          then
+            begin
+              TtyRx.Start(VT_Readkey, TtyBitTime) ;
+              { Ctrl-C is sent like any other key }
+              VT_Break := false ;
+            end ;
+      end ;
+  ReadTtyLine := TtyRx.Level ;
+end ;
+
+{ The ACIA gets the key that is being sent on the line, or else the next one }
+function ReadAciaData : byte ;
+begin
+  if TtyRx.Active
+    then
+      ReadAciaData := ord(TtyRx.LastChar)
+    else
+      ReadAciaData := ord(VT_Readkey) ;
+  { this program does not get its keys from the line }
+  TtyRx.Reset ;
+end ;
 
 { A2 selects the timer, which decodes A0, A1 and A3 itself }
 function IsTimerRegister(address, base : word) : boolean ;
@@ -343,7 +402,7 @@ begin
       if address = ACIAbaseAddress
         then
           begin
-            if KeyAvailable
+            if KeyAvailable or TtyRx.Active
               then
                { Receiver Data Register Full and Transmit Data Register Empty }
                 Readmem := 3
@@ -353,7 +412,7 @@ begin
           end
       else if address = (ACIAbaseAddress + 1)
         then
-          Readmem := ord(VT_Readkey)
+          Readmem := ReadAciaData
       else
          ReadMem := memory[address] ;
       exit
@@ -408,15 +467,15 @@ begin
                     tmp := tmp and $FE
                   else
                     tmp := tmp or $01 ;
-                { PA7 made high to indicate no break }
-                if VT_Break
+                { PA7 is the TTY receive line, low during a break }
+                if VT_Break and (not TtyRx.Listening)
                   then
                     begin
                      Readmem := tmp and $7F ;
                      VT_break := false ;
                     end
                else
-                 Readmem := tmp or $80 ;
+                 Readmem := (tmp and $7F) or ReadTtyLine ;
              end
           else if breaksetting = focal
             then
@@ -797,6 +856,7 @@ end ;
    CLKRDT2 := 0 ;
    Timer002.Reset ;
    Timer003.Reset ;
+   TtyRx.Reset ;
  end;
 
  procedure PATCHKIMROM ;
@@ -816,6 +876,11 @@ begin
   memory[$1EA0] := $4C ;
   memory[$1EA1] := $09 ;
   memory[$1EA2] := $15 ;
+  { DET1 is bypassed: preset the bit time it measures at about 9600 baud }
+  memory[aCNTL30] := $03 ;
+  memory[aCNTH30] := $00 ;
+  { the reset routine leaves CNTH30 at $FF for DET1, store $00 instead }
+  memory[$1C2B] := $00 ;
   { patch RUBOUT to DEL }
   memory[$1DE0] := $07 ;
   { patch tape routines }
@@ -909,6 +974,7 @@ initialization
   IrqBus := TIrqBus.Create;
   Timer002 := T6530Timer.Create(IrqBus);
   Timer003 := T6530Timer.Create(IrqBus);
+  TtyRx := TTtyRxLine.Create;
   SDShield := TSDShield.Create;
   K1013FDC := TK1013FDC.Create;
   K1013FDC.SetImdController(ImdController);
@@ -918,6 +984,7 @@ initialization
 finalization
   SDShield.Free;
   K1013FDC.Free;
+  TtyRx.Free;
   Timer003.Free;
   Timer002.Free;
   IrqBus.Free;
