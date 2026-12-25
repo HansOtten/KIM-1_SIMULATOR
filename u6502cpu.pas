@@ -139,6 +139,8 @@ var
      N V c B D I Z C           }
   Processor_Status: byte ;
   Is65C02: boolean = False ;
+  { WAI executed, waiting for an interrupt }
+  WaitingForInterrupt: boolean = False ;
   Opcode: byte;
 
 procedure Reset6502;
@@ -149,6 +151,7 @@ procedure NMI6502;
 procedure IRQ;
 procedure SetZero(const Value: boolean);
 procedure SetNegative(const Value: boolean);
+function IsInterruptSet: boolean;
 implementation
 
 uses
@@ -659,6 +662,7 @@ end ;
 procedure Reset6502;
 
 begin
+  WaitingForInterrupt := False ;
   if IS65C02
     then
       SetDecimal(false) ;
@@ -670,6 +674,7 @@ end ;
 procedure NMI6502;
 
 begin
+  WaitingForInterrupt := False ;
   SetBreak(false) ;
   StackPushByte((Pc shr 8) and $FF) ;
   StackPushByte(Pc and $FF) ;
@@ -686,6 +691,7 @@ end ;
 procedure IRQ;
 
 begin
+  WaitingForInterrupt := False ;
   SetBreak(False) ;
   StackPushByte((Pc shr 8) and $FF) ;
   StackPushByte(Pc and $FF) ;
@@ -1472,7 +1478,7 @@ end ;
 
 procedure OP_WAIT;
 begin
-
+  WaitingForInterrupt := True ;
 end ;
 
 procedure OP_TRB  ;

@@ -156,6 +156,34 @@ object fsettings: Tfsettings
     TabOrder = 8
     OnClick = bTapeHookEnabledClick
   end
+  object gbRRIOTIrq: TGroupBox
+    Left = 843
+    Height = 79
+    Top = 56
+    Width = 258
+    Caption = '6530 timer IRQ to CPU'
+    ClientHeight = 52
+    ClientWidth = 248
+    TabOrder = 27
+    object cbRRIOT002Irq: TCheckBox
+      Left = 8
+      Height = 18
+      Top = 4
+      Width = 152
+      Caption = '6530-002 PB7 to /IRQ'
+      TabOrder = 0
+      OnClick = cbRRIOT002IrqClick
+    end
+    object cbRRIOT003Irq: TCheckBox
+      Left = 8
+      Height = 18
+      Top = 28
+      Width = 153
+      Caption = '6530-003 PB7 to /IRQ'
+      TabOrder = 1
+      OnClick = cbRRIOT003IrqClick
+    end
+  end
   object bSetupSerialPort: TButton
     Left = 24
     Height = 25

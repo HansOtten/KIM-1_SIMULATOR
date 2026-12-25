@@ -93,6 +93,12 @@ procedure SetSDShieldImages(const ADir: string);
 
 function GetTapeEnabled: Boolean;
 procedure SetTapeEnabled(AValue: Boolean);
+
+function GetRRIOT002Irq: Boolean;
+procedure SetRRIOT002Irq(AValue: Boolean);
+function GetRRIOT003Irq: Boolean;
+procedure SetRRIOT003Irq(AValue: Boolean);
+
 procedure ResetAllToDefaults;
 procedure LoadSimulatorConfig;
 
@@ -139,6 +145,9 @@ const
 
   DefaultTapeEnabled = True;
 
+  DefaultRRIOT002Irq = False;
+  DefaultRRIOT003Irq = False;
+
   DefaultDefaultDir = '';
 
 var
@@ -170,6 +179,10 @@ var
   SDShieldImagesVar:  string  = '';
 
   TapeEnabledVar: Boolean = DefaultTapeEnabled;
+
+  RRIOT002IrqVar: Boolean = DefaultRRIOT002Irq;
+  RRIOT003IrqVar: Boolean = DefaultRRIOT003Irq;
+
   DefaultDir: string = DefaultDefaultDir;
 
 function ConfigFilePath: string;
@@ -602,6 +615,28 @@ begin
   IniWriteOrDeleteBool('tape', 'Enabled', AValue, DefaultTapeEnabled);
 end;
 
+function GetRRIOT002Irq: Boolean;
+begin
+  Result := RRIOT002IrqVar;
+end;
+
+procedure SetRRIOT002Irq(AValue: Boolean);
+begin
+  RRIOT002IrqVar := AValue;
+  IniWriteOrDeleteBool('rriot', 'Irq002', AValue, DefaultRRIOT002Irq);
+end;
+
+function GetRRIOT003Irq: Boolean;
+begin
+  Result := RRIOT003IrqVar;
+end;
+
+procedure SetRRIOT003Irq(AValue: Boolean);
+begin
+  RRIOT003IrqVar := AValue;
+  IniWriteOrDeleteBool('rriot', 'Irq003', AValue, DefaultRRIOT003Irq);
+end;
+
 procedure LoadSimulatorConfig;
 const
   ValidBaseAddresses: array[0..5] of Integer = ($2000, $4000, $6000, $8000, $A000, $C000);
@@ -723,6 +758,10 @@ begin
 
     { Tape }
     TapeEnabledVar := Ini.ReadBool('tape', 'Enabled', DefaultTapeEnabled);
+
+    { RRIOT timer interrupts }
+    RRIOT002IrqVar := Ini.ReadBool('rriot', 'Irq002', DefaultRRIOT002Irq);
+    RRIOT003IrqVar := Ini.ReadBool('rriot', 'Irq003', DefaultRRIOT003Irq);
 
     { Default directory }
     DefaultDir := Ini.ReadString('Defaults', 'Defaultdir', DefaultDefaultDir);

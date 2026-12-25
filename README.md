@@ -33,6 +33,7 @@ Just for fun and a tribute, it looks and feels and functions as a real KIM-1. Th
 - KIM-1 LEDs and keypad
 - TTY in and out with TTY console
 - 6530-002 and 6530-003 ROM
+- 6530-002 and 6530-003 interval timers, with optional interrupts (IRQ)
 - The suppress 'echo TTYecho' hardware
 - The TTY/LED input bit
 - KIM-1 Tape load and save to audio
@@ -53,7 +54,7 @@ What the KIM-1 Simulator does not do as the real KIM-1:
   - This works well on the Intel PC, the Raspberry is sluggish in responding to GUI events if in keypad/LED mode.
   - In a future version this will be changed to either a setting or a multithreaded application.
 - The CPU emulation may not be perfect, only valid and documented opcodes are implemented, especially ADC and SBC have many, not emulated here, undocumented issues.
-- IRQ handling is not present in this version, see planned enhancements. NMI key works, as does Reset.
+- The 6530 timers are the only IRQ sources. NMI key works, as does Reset.
 
 ### Enhancements
 
@@ -71,7 +72,6 @@ The KIM-1 Simulator is a KIM-1 with:
 
 ### To do, planned expansions after version 1.0
 
-- IRQ and 6530 timer support
 - Testing and bugfixing
 - Better documentation ...
 

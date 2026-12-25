@@ -210,6 +210,12 @@ begin
       eSBD2r.text := inttohex(Readmem(aSBD2),2) ;
       ePBDD2.text := inttohex(PBDD2,2) ;
 
+      { reading the counter register would clear the timeout flag }
+      CLKRDI1 := Readmem(aCLKRDI1) ;
+      CLKRDT1 := Timer002.Counter ;
+      CLKRDI2 := Readmem(aCLKRDI2) ;
+      CLKRDT2 := Timer003.Counter ;
+
       eCLK1T1.text  := inttohex(CLK1T1,2) ;
       eCLK8T1.text  := inttohex(CLK8T1,2) ;
       eCLK64T1.text := inttohex(CLK64T1,2) ;
