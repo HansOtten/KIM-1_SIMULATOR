@@ -33,6 +33,26 @@ Implements MOS Technology 6502 and Rockwell/WDC 65C02
  2019           V1.0 basic 6502
  March 2021     V1.1 all 65C02
  September 2021 V1.2 error checked, ADC SBC tests, 65c02 ADC SBC = 6502
+ December 2026  V1.3 checked with SingleStepTests and the tests of Klaus Dormann
+   both CPUs
+     - branch not taken is 2 cycles, was 3
+     - page crossing of abs,X abs,Y and (zp),Y compared with the base address
+     - BRK is 7 cycles, was 14
+     - pointers of (zp,X) (zp),Y and (zp) at $FF wrap around in the zero page
+     - IRQ and NMI push the status with bit 5 set, reset sets I
+   6502
+     - JMP ($xxFF) fetches the high byte from $xx00 in every page
+     - N and Z of ADC in decimal mode
+     - ORA abs,Y  AND (zp),Y  ROL abs,X : cycles
+     - undocumented opcodes still do nothing, but are 2 cycles, was 0
+   65C02
+     - V of ADC was inverted
+     - ADC and SBC in decimal mode: N, Z, result of invalid BCD, extra cycle
+     - BIT immediate changes only Z, Z of TSB and TRB
+     - BBR and BBS: cycles
+     - NOP $44 is 2 bytes, NOP $5C is 3 bytes
+     - AND zp,X  BIT abs,X  ORA abs,Y  ASL abs,X  ADC abs  ROR abs : cycles
+     - IRQ and NMI clear D
 }
 
 {$mode objfpc}{$H+}
@@ -132,7 +152,13 @@ procedure SetNegative(const Value: boolean);
 implementation
 
 uses
+  {$IF defined(SYM1SIM)}
+  usym1 ;
+  {$ELSEIF defined(TIMSIM)}
+  utim ;
+  {$ELSE}
   ukim1 ;
+  {$ENDIF}
 
 var
   pageboundary: integer ;
@@ -338,6 +364,24 @@ begin
   inc(PC);
 end ;
 
+procedure AddIndex(index : byte) ;
+  { add X or Y to the base address in ea, one cycle more in another page }
+begin
+  if (ea and $00FF) + index > $FF
+    then
+      pageboundary := 1
+    else
+      pageboundary := 0 ;
+  ea := ea + index ;
+end ;
+
+function ReadZeropagePointer(address : word) : word ;
+  { address in zero page, the high byte of a pointer at $FF is at $00 }
+begin
+  ReadZeropagePointer := ReadMem(address) +
+                         (ReadMem((address + 1) and $00FF) shl 8) ;
+end ;
+
 procedure EAabsoluteIndexedX ;
   {With the Absolute Indexed with X addressing mode,
    the X Index Register is added to the second and third bytes of the
@@ -351,11 +395,8 @@ procedure EAabsoluteIndexedX ;
    ea = ADL + ADH + X
    }
 begin
-  ea :=  ReadMem(PC) + (ReadMem(PC + 1) shl 8) + X;
-  if (ea and $FF00) <> (PC and $FF00) then
-    pageboundary := 1
-  else
-    pageboundary := 0;
+  ea :=  ReadMem(PC) + (ReadMem(PC + 1) shl 8) ;
+  AddIndex(X) ;
   inc(PC);
   inc(PC);
 end ;
@@ -373,11 +414,8 @@ procedure EAabsoluteIndexedY ;
    ea = ADL + ADH + Y
   }
 begin
-  ea :=  ReadMem(PC) + (ReadMem(PC + 1) shl 8) + Y ;
-  if (ea and $FF00) <> (PC and $FF00) then
-    pageboundary := 1
-  else
-    pageboundary := 0;
+  ea :=  ReadMem(PC) + (ReadMem(PC + 1) shl 8) ;
+  AddIndex(Y) ;
   inc(PC);
   inc(PC);
 end ;
@@ -402,10 +440,10 @@ procedure EAabsoluteIndirect6502 ;
 
 begin
   ea := ReadMem(PC) + (ReadMem(PC + 1) shl 8) ;
-  if ea <> $FF then
+  if (ea and $00FF) <> $FF then
     ea := ReadMem(ea) + (ReadMem(ea + 1) shl 8)
   else
-    ea := ReadMem(ea) + ReadMem(ea and $FF00) shl 8;
+    ea := ReadMem(ea) + (ReadMem(ea and $FF00) shl 8);
 end ;
 
 procedure EAabsoluteIndirect65C02 ;
@@ -466,7 +504,7 @@ begin
   if (ea and $80) <> 0
     then
       ea := ea or $FF00;
-  { check if branch to same page, cycles correction }
+  { cycles of a branch that is taken: 1, or 2 to another page }
   ea := PC + ea ;
   if (ea and $FF00) <> (PC and $FF00)
     then
@@ -529,7 +567,7 @@ procedure EAzeropageIndexedIndirectX ;
   ea address pointed at by ZP + X   }
 begin
   ea := (ReadMem(PC) + X) and $00FF;
-  ea := (ReadMem(ea) + (ReadMem(ea + 1) shl 8));
+  ea := ReadZeropagePointer(ea) ;
   inc(PC);
 end ;
 
@@ -574,8 +612,7 @@ procedure EAZeropageIndirect;
   ea = ZP
   }
 begin
-  ea := ReadMem(PC) and $00FF ;
-  ea := ReadMem(ea) + (ReadMem(ea + 1) shl 8) ;
+  ea := ReadZeropagePointer(ReadMem(PC)) ;
   inc(PC);
 end ;
 
@@ -592,11 +629,9 @@ procedure EAzeropageindirectindexedY ;
         Opcode  zp
   ea = address at ZP + Y  }
 begin
-  begin
-    ea := ReadMem(PC) and $00FF ;
-    ea := ReadMem(ea) + (ReadMem(ea + 1) shl 8) + Y ;
-    inc(PC);
-  end ;
+  ea := ReadZeropagePointer(ReadMem(PC)) ;
+  AddIndex(Y) ;
+  inc(PC);
 end ;
 
 procedure stackpushbyte(Value: byte);
@@ -627,6 +662,7 @@ begin
   if IS65C02
     then
       SetDecimal(false) ;
+  SetInterrupt(True) ;
   PC := (ReadMem(RSTVECTORH) shl 8) + ReadMem(RSTVECTORL) ;
   cycles := cycles + 7 ;
 end ;
@@ -637,8 +673,11 @@ begin
   SetBreak(false) ;
   StackPushByte((Pc shr 8) and $FF) ;
   StackPushByte(Pc and $FF) ;
-  StackPushByte(Processor_Status) ;
+  StackPushByte(Processor_Status or Constantbit) ;
   SetInterrupt(True) ;
+  if Is65C02
+    then
+      SetDecimal(false) ;
   Pc := (ReadMem(NMIVECTORH) shl 8) + ReadMem(NMIVECTORL) ;
   cycles := cycles + 7 ;
 end ;
@@ -650,8 +689,11 @@ begin
   SetBreak(False) ;
   StackPushByte((Pc shr 8) and $FF) ;
   StackPushByte(Pc and $FF) ;
-  StackPushByte(Processor_status) ;
+  StackPushByte(Processor_status or Constantbit) ;
   SetInterrupt(True) ;
+  if Is65C02
+    then
+      SetDecimal(false) ;
   Pc := (ReadMem(IRQVECTORH) shl 8) + ReadMem(IRQVECTORL);
   cycles := cycles + 7 ;
 end ;
@@ -726,12 +768,13 @@ begin
             tmp := (tmp and $0F) + (A and $F0) + (tmp_value and $F0)
           else
             tmp := (tmp and $0F) + (A and $F0) + (tmp_value and $F0) + $10 ;
+        { Z as in binary mode, N and V before the last correction }
+        SetZero(((A + tmp_value + CarryValue) and $FF) = 0) ;
+        SetNegative((tmp and $80) <> 0);
         SetOverflow( ((A xor tmp) and $80) and not((A Xor tmp_value) and $80) <> 0 ) ;
         if (tmp and $1F0) > $90
 	  then
             tmp := tmp + $60;
-        SetZero((tmp and $FF) = 0) ;
-        SetNegative((tmp and $80) <> 0);
         SetCarry((tmp and $FF0) > $F0) ;
         A := tmp and $FF ;
       end
@@ -776,13 +819,12 @@ begin
         SetZero((tmp and $FF) = 0) ;
         SetNegative((tmp and $80) <> 0);
         SetCarry((tmp and $FF0) > $F0) ;
-        A := tmp and $FF ;
+        inc(cycles) ;
       end
   else
     begin
       tmp := tmp_value + A + Carryvalue ;
-      SetOverflow(not (((A xor tmp_value) and $80) and
-                        ((A xor tmp) and $80) <> 0 ) ) ;
+      SetOverflow( ((A xor tmp) and $80) and not((A Xor tmp_value) and $80) <> 0 ) ;
       SetNegative((tmp and $80) <> 0);
       SetZero((tmp and $FF) = 0) ;
       SetCarry(tmp > $FF)
@@ -836,60 +878,24 @@ var
 begin
   src  := ReadMem(ea);
   tmp := A - src - (1 - CarryValue) ;
+  tmp_a := (A and $0F) - (src and $0F) - (1 - CarryValue) ;
+  setCarry(tmp < $100) ;
+  SetOverflow((((A XOR tmp) and $80) and ((A XOR src) and $80)) <> 0 ) ;
   if IsDecimal
     then
       begin
-        tmp_a := (A and $0F) - (src and $0F) - (1 - CarryValue) ;
-        if (tmp_a and $10) <> 0
+        if tmp > $FF
           then
-            tmp_a := ((tmp_a - 6) and $0F) or ((A and $F0) - (src and $F0) - $10)
-          else
-            tmp_a := (tmp_a and $0F) or ((A and $F0) - (src and $F0))  ;
-        if (tmp_a and $100) <> 0
+            tmp := tmp - $60 ;
+        if tmp_a > $FF
           then
-            tmp_a := tmp_a - $60;
-        setCarry(tmp < $100) ;
-        SetZero((tmp and $FF) = 0) ;
-        SetNegative( (tmp and $FF) and $80 <> 0 ) ;
-        SetOverflow((((A XOR tmp) and $80) and ((A XOR src) and $80)) <> 0 ) ;
-        A := tmp_a and $FF ;
-      end
-    else
-      begin
-        setCarry(tmp < $100) ;
-        SetZero((tmp and $FF) = 0) ;
-        SetNegative( (tmp and $FF) and $80 <> 0 ) ;
-        SetOverflow((((A XOR tmp) and $80) and ((A XOR src) and $80)) <> 0 ) ;
-        A := tmp and $FF ;
+            tmp := tmp - $06 ;
+        inc(cycles) ;
       end ;
-end ;
-{
-var
-  src, tmp, tmp2 : word ;
-
-begin
-  src := ReadMem(ea);
-  tmp := A - src - (1 - CarryValue) ;
-  SetOverflow( (((A xor tmp) and $80) and ((A xor src) and $80)) <> 0) ;
-  if IsDecimal then
-    begin
-      if tmp > $FF
-        then
-          tmp := tmp - $60;
-      tmp2 := (A and $0F) - (src and $0F) - (1 - CarryValue) ;
-      if tmp2 > $FF
-        then
-          tmp := tmp -$06 ;
-      inc(cycles) ;
-    end ;
-  SetCarry((A - (1 - CarryValue)) > src) ;
-  (*
-  setCarry(tmp < $100) ;
-  *)
-  SetZero((tmp and $FF) = 0) ;
   A := tmp and $FF ;
+  SetNegative((A and $80) <> 0) ;
+  SetZero(A = 0) ;
 end ;
-}
 
 procedure OP_AND ;
 begin
@@ -919,6 +925,12 @@ begin
   SetZero(A = 0);
 end ;
 
+procedure TakeBranch ;
+begin
+  PC := ea ;
+  cycles := cycles + pageboundary ;
+end ;
+
 procedure OP_BBR(mask : byte) ;
    {
     Zero Page Relative         BBR
@@ -937,7 +949,7 @@ begin
     then
       begin
         EAPCrelative ;
-        pc := ea ;
+        TakeBranch ;
       end
     else
       inc(pc) ;
@@ -963,7 +975,7 @@ begin
     else
       begin
         EAPCrelative ;
-        PC := ea ;
+        TakeBranch ;
       end
 end ;
 
@@ -971,14 +983,14 @@ procedure OP_BCC ;
 begin
   if Carryvalue = 0
     then
-      PC := ea ;
+      TakeBranch ;
 end ;
 
 procedure OP_BCS ;
 begin
   if Carryvalue = 1
     then
-      PC := ea ;
+      TakeBranch ;
 end ;
 
 procedure OP_BEQ ;
@@ -986,7 +998,7 @@ procedure OP_BEQ ;
 begin
   if IsZeroSet
     then
-      pc := ea ;
+      TakeBranch ;
 end ;
 
 procedure OP_BIT ;
@@ -999,30 +1011,36 @@ begin
   SetZero((M and A) = 0) ;
 end ;
 
+procedure OP_BIT_immediate ;
+  { 65C02, no memory location so only Z }
+begin
+  SetZero((ReadMem(ea) and A) = 0) ;
+end ;
+
 procedure OP_BMI ;
 begin
   if IsNegative
     then
-      PC := ea ;
+      TakeBranch ;
 end ;
 
 procedure OP_BRA ;
 begin
-  PC := ea ;
+  TakeBranch ;
 end ;
 
 procedure OP_BNE ;
 begin
   if not (IsZeroSet)
     then
-      PC := ea ;
+      TakeBranch ;
 end ;
 
 procedure OP_BPL ;
 begin
   if not IsNegative
     then
-      PC := ea ;
+      TakeBranch ;
 end ;
 
 procedure OP_BRK ;
@@ -1037,21 +1055,20 @@ begin
     then
       SetDecimal(false) ;
   PC := (ReadMem(IRQVECTORH) shl 8) + ReadMem(IRQVECTORL);
-  cycles := cycles + 7 ;
 end ;
 
 procedure OP_BVC ;
 begin
   if not IsOverflowSet
     then
-      PC := ea ;
+      TakeBranch ;
 end ;
 
 procedure OP_BVS ;
 begin
   if IsOverflowSet
     then
-      PC := ea;
+      TakeBranch ;
 end ;
 
 procedure OP_CLC  ;
@@ -1465,7 +1482,7 @@ var
 begin
   M := ReadMem(ea);
   Res := M AND NOT A;
-  SetZero(Res = 0);
+  SetZero((M and A) = 0);
   WriteMem(ea, Res);
 end ;
 
@@ -1476,7 +1493,7 @@ var
 begin
   M := ReadMem(ea);
   Res := M or A;
-  SetZero(Res = 0);
+  SetZero((M and A) = 0);
   WriteMem(ea, Res);
 end ;
 
@@ -1578,7 +1595,8 @@ end ;
 procedure OP_illegal ;
 
 begin
-  { do nothing for now, will be reset }
+  { undocumented opcode, does nothing }
+  cycles := cycles + 2 ;
 end ;
 
 procedure onestep6502;
@@ -1666,7 +1684,7 @@ begin
     $10:  begin       { BPL ProgramCounterRelative    }
             EAPCrelative;
             OP_BPL;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
            end ;
     $11:  begin       { ORA ZeropageIndirectIndexedY  }
             EAzeropageIndirectIndexedY;
@@ -1702,7 +1720,7 @@ begin
     $19:  begin       { ORA absoluteIndexedY          }
             EAabsoluteIndexedY;
             OP_ORA;
-            cycles := cycles + 4;
+            cycles := cycles + 4 + pageboundary;
           end ;
     $1A:  begin       { ??? implied                   }
             OP_illegal;
@@ -1797,7 +1815,7 @@ begin
     $30:  begin       { BMI ProgramCounterRelative    }
             EAPCrelative;
             OP_BMI;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $31:  begin       { AND ZeropageIndirectIndexedY  }
             EAZeropageIndirectIndexedY;
@@ -1852,7 +1870,7 @@ begin
     $3E:  begin       { ROL absoluteIndexedX          }
             EAabsoluteIndexedX;
             OP_ROL;
-            cycles := cycles + 6 + pageboundary;
+            cycles := cycles + 7;
           end ;
     $3F:  begin       { ??? implied                   }
             OP_illegal;
@@ -1925,7 +1943,7 @@ begin
     $50:  begin       { BVC ProgramCounterRelative    }
             EAPCrelative;
             OP_BVC;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $51:  begin       { EOR ZeropageIndirectIndexedY  }
             EAZeropageIndirectIndexedY;
@@ -2053,7 +2071,7 @@ begin
     $70:  begin       { BVS ProgramCounterRelative    }
             EAPCrelative;
             OP_BVS;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $71:  begin       { ADC ZeropageIndirectIndexedY  }
             EAZeropageIndirectIndexedY;
@@ -2180,7 +2198,7 @@ begin
     $90:  begin       { BCC ProgramCounterRelative    }
             EAPCrelative;
             OP_BCC;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $91:  begin       { STA ZeropageIndirectIndexedY  }
             EAZeropageIndirectIndexedY;
@@ -2314,7 +2332,7 @@ begin
     $B0:  begin       { BCS ProgramCounterRelative    }
             EAPCrelative;
             OP_BCS;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $B1:  begin       { LDA ZeropageIndirectIndexedY  }
             EAZeropageIndirectIndexedY;
@@ -2450,7 +2468,7 @@ begin
     $D0:  begin       { BNE ProgramCounterRelative    }
             EAPCrelative;
             OP_BNE;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $D1:  begin       { CMP ZeropageIndirectIndexedY  }
             EAZeropageIndirectIndexedY;
@@ -2580,7 +2598,7 @@ begin
     $F0:  begin       { BEQ ProgramCounterRelative    }
             EAPCrelative;
             OP_BEQ;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $F1:  begin       { SBC ZeropageIndirectIndexedY  }
             EAZeropageIndirectIndexedY;
@@ -2724,7 +2742,7 @@ begin
     $10:  begin       { BPL ProgramCounterRelative    }
             EAPCrelative;
             OP_BPL;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $11:  begin       { ORA ZeropageIndirectIndexedY  }
             EAzeropageIndirectIndexedY;
@@ -2766,7 +2784,7 @@ begin
     $19:  begin       { ORA absoluteIndexedY          }
             EAabsoluteIndexedY;
             OP_ORA;
-            cycles := cycles + 4;
+            cycles := cycles + 4 + pageboundary;
           end ;
     $1A:  begin       { INC implied                   }
             OP_INC_A;
@@ -2788,7 +2806,7 @@ begin
     $1E:  begin       { ASL absoluteIndexedX          }
             EAabsoluteIndexedX;
             OP_ASL;
-            cycles := cycles + 7 ;
+            cycles := cycles + 6 + pageboundary;
           end ;
     $1F:  begin       { BBR1 implied                  }
             OP_BBR($02) ;
@@ -2869,7 +2887,7 @@ begin
     $30:  begin       { BMI ProgramCounterRelative    }
             EAPCrelative;
             OP_BMI;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $31:  begin       { AND ZeropageIndirectIndexedY  }
             EAZeropageIndirectIndexedY;
@@ -2892,7 +2910,7 @@ begin
     $35:  begin       { AND ZeroPageIndexedX          }
             EAZeroPageIndexedX;
             OP_AND ;
-            cycles := cycles + 3;
+            cycles := cycles + 4;
           end ;
     $36:  begin       { ROL ZeroPageIndexedX          }
             EAZeroPageIndexedX;
@@ -2923,7 +2941,7 @@ begin
     $3C:  begin       {  absoluteIndexedX             }
             EAabsoluteIndexedX ;
             OP_BIT ;
-            cycles := cycles + 4;
+            cycles := cycles + 4 + pageboundary;
           end ;
     $3D:  begin       { AND absoluteIndexedX          }
             EAabsoluteIndexedX;
@@ -2956,6 +2974,7 @@ begin
             cycles := cycles + 1;
           end ;
     $44:  begin       { NOP zeropage                  }
+                EAimmediate;
                 cycles := cycles + 3;
           end ;
     $45:  begin       { EOR Zeropage                  }
@@ -3011,7 +3030,7 @@ begin
     $50:  begin       { BVC ProgramCounterRelative    }
             EAPCrelative;
             OP_BVC;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $51:  begin       { EOR ZeropageIndirectIndexedY  }
             EAZeropageIndirectIndexedY;
@@ -3062,6 +3081,7 @@ begin
             cycles := cycles + 1;
           end ;
     $5C:  begin       { ??? implied                   }
+            EAabsolute;
             cycles := cycles + 8;
           end ;
     $5D:  begin       { EOR absoluteIndexedX          }
@@ -3138,12 +3158,12 @@ begin
     $6D:  begin       { ADC Absolute                  }
             EAabsolute;
             OP_ADC_65C02;
-            cycles := cycles + 4 + pageboundary ;
+            cycles := cycles + 4 ;
           end ;
     $6E:  begin       { ROR absolute                  }
             EAabsolute;
             OP_ROR;
-            cycles := cycles + 6  + pageboundary;
+            cycles := cycles + 6 ;
           end ;
     $6F:  begin       { BBR6 implied                  }
             OP_BBR($40) ;
@@ -3152,7 +3172,7 @@ begin
     $70:  begin       { BVS ProgramCounterRelative    }
             EAPCrelative;
             OP_BVS;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $71:  begin       { ADC ZeropageIndirectIndexedY  }
             EAZeropageIndirectIndexedY;
@@ -3225,7 +3245,7 @@ begin
     $80:  begin       { BRA ProgramCounterRelative    }
             EAPCrelative;
             OP_BRA;
-            cycles := cycles + 3 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $81:  begin       { STA ZeropageIndexedIndirectX  }
             EAZeropageIndexedIndirectX;
@@ -3265,7 +3285,7 @@ begin
           end ;
     $89:  begin       { BIT immediate                 }
             EAimmediate;
-            OP_BIT ;
+            OP_BIT_immediate ;
             cycles := cycles + 2;
           end ;
     $8A:  begin       { TXA implied                   }
@@ -3297,7 +3317,7 @@ begin
     $90:  begin       { BCC ProgramCounterRelative    }
             EAPCrelative;
             OP_BCC;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $91:  begin       { STA ZeropageIndirectIndexedY  }
             EAZeropageIndirectIndexedY;
@@ -3443,7 +3463,7 @@ begin
     $B0:  begin       { BCS ProgramCounterRelative    }
             EAPCrelative;
             OP_BCS;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $B1:  begin       { LDA ZeropageIndirectIndexedY  }
             EAZeropageIndirectIndexedY;
@@ -3589,7 +3609,7 @@ begin
     $D0:  begin       { BNE ProgramCounterRelative    }
             EAPCrelative;
             OP_BNE;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $D1:  begin       { CMP ZeropageIndirectIndexedY  }
             EAZeropageIndirectIndexedY;
@@ -3732,7 +3752,7 @@ begin
     $F0:  begin       { BEQ ProgramCounterRelative    }
             EAPCrelative;
             OP_BEQ;
-            cycles := cycles + 2 + pageboundary;
+            cycles := cycles + 2;
           end ;
     $F1:  begin       { SBC ZeropageIndirectIndexedY  }
             EAZeropageIndirectIndexedY;
