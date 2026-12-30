@@ -2270,15 +2270,8 @@ begin
 end;
 
 procedure TfKIM1SIM.SerialPortRxData(Sender: TObject);
-var
-  str : string ;
 begin
-  str := SerialPort.ReadData ;
-  lastkey := str[1] ;
-  KeyAvailable := true ;
-  if lastkey = chr(3)
-    then
-      VT_Break := true ;
+  VT_QueueText(SerialPort.ReadData) ;
 end;
 
 procedure TfKIM1SIM.TTY_switch_offClick(Sender: TObject);

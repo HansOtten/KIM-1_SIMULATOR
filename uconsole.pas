@@ -38,6 +38,7 @@ unit uconsole;
 
   Public API (interface section):
     procedure VT_ShowChar(kar: char)    show char at current cursor position
+    procedure VT_QueueText(S: string)   add text to be read by VT_Readkey
     function  VT_Readkey: char          last typed key (non-blocking)
     procedure Reset_VT                  initialise terminal; call first
 
@@ -119,6 +120,7 @@ var
   LoadTextOpen : Boolean;
 
 procedure VT_ShowChar(kar: Char);
+procedure VT_QueueText(const S: string);
 function  VT_Readkey: Char;
 procedure Reset_VT;
 procedure SetConsoleConfig(AFColor, ABColor: TColor);
@@ -2027,9 +2029,7 @@ begin
   { Collapse CRLF first so the bare-LF pass does not introduce extra CRs. }
   S := StringReplace(S, #13#10, #13, [rfReplaceAll]);
   S := StringReplace(S, #10,    #13, [rfReplaceAll]);
-  PasteQueue := S;
-  PasteIndex := 1;
-  FeedNextFromQueue;
+  VT_QueueText(S);
 end;
 
 procedure TFconsole.PopupMenuConsolePopup(Sender: TObject);
@@ -2038,6 +2038,16 @@ begin
 end;
 
 { Public API }
+
+{ Add text to the paste queue, after what VT_Readkey has not read yet. }
+procedure VT_QueueText(const S: string);
+begin
+  PasteQueue := Copy(PasteQueue, PasteIndex, MaxInt) + S;
+  PasteIndex := 1;
+  if not KeyAvailable then
+    FeedNextFromQueue;
+  if Pos(Chr(3), S) > 0 then VT_Break := True;
+end;
 
 { Get key from keyboard or file, non-blocking. }
 function VT_Readkey: Char;
