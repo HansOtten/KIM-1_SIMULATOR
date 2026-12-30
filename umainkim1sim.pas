@@ -1372,6 +1372,10 @@ procedure TfKIM1SIM.FormActivate(Sender: TObject);
   { form gets focus again }
 
 begin
+  { with the serial port in use only the TTY switch sets the TTY mode }
+  if SerialOut
+    then
+      exit ;
   if not Fconsole.visible
     then
       begin
@@ -2295,6 +2299,18 @@ begin
 
 end;
 
+procedure ShowConsole ;
+ { ignored while the serial port is in use, the terminal is there }
+begin
+  if not SerialOut
+    then
+      begin
+        Fconsole.visible := true ;
+        FConsole.BringToFront ;
+        FConsole.SetFocus ;
+      end ;
+end ;
+
 procedure SwitchTTYon ;
  { if not already switched on, Reset VT and make visible
    else ignore}
@@ -2304,11 +2320,10 @@ begin
    if not TTY_On
      then
        begin
+         TTY_on := true ;
          fKIM1SIM.tty_switch_on.visible  := true ;
          fKIM1SIM.tty_switch_off.visible := false ;
-         Fconsole.visible := true ;
-         FConsole.BringToFront ;
-         FConsole.SetFocus ;
+         ShowConsole ;
          OutChar(chr($0D)) ;
          OutChar(Chr($0A)) ;
          if first_run_TTY
@@ -2331,10 +2346,7 @@ begin
              end;
         end
      else
-       begin
-         FConsole.BringToFront ;
-         FConsole.SetFocus ;
-       end ;
+       ShowConsole ;
  end ;
 
 procedure SwitchTTYoff ;
