@@ -94,6 +94,7 @@ type
     rgBaseVideoAddress: TRadioGroup;
     rgStretch: TRadioGroup;
     rbfocal: TRadioButton;
+    cbTypeAhead: TCheckBox;
     rbnormal: TRadioButton;
     BK1013enabled: TButton;
     SelectDefaultDirectoryDialog: TSelectDirectoryDialog;
@@ -140,6 +141,7 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure rbfocalClick(Sender: TObject);
     procedure rbnormalClick(Sender: TObject);
+    procedure cbTypeAheadClick(Sender: TObject);
     procedure rgBaseVideoAddressClick(Sender: TObject);
     procedure rgStretchClick(Sender: TObject);
     procedure cbOptionSwitchClick(Sender: TObject);
@@ -265,6 +267,7 @@ begin
   else if breaksetting = focal
     then
       rbfocal.Checked := True;
+  cbTypeAhead.Checked := GetConsoleTypeAhead;
 
   rgBaseVideoAddress.ItemIndex := 4;          { $A000 }
   rgStretch.ItemIndex := GetK1008Multiple - 1;
@@ -580,6 +583,7 @@ begin
   else if breaksetting = focal
     then
       rbfocal.checked := true ;
+  cbTypeAhead.Checked := GetConsoleTypeAhead;
 
   UpdateSlowDownCaption;
 
@@ -699,6 +703,11 @@ end;
 procedure Tfsettings.rbnormalClick(Sender: TObject);
 begin
   breaksetting := normal ;
+end;
+
+procedure Tfsettings.cbTypeAheadClick(Sender: TObject);
+begin
+  SetConsoleTypeAhead(cbTypeAhead.Checked);
 end;
 
 procedure Tfsettings.cbOptionSwitchClick(Sender: TObject);
