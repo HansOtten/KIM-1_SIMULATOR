@@ -976,7 +976,7 @@ end;
 
 procedure TFdebugwindow.bResetClick(Sender: TObject);
 begin
-  ResetKeyKIM1 ;
+  Reset6502 ;
 end;
 
 procedure TFdebugwindow.bstepnClick(Sender: TObject);
@@ -1150,7 +1150,7 @@ begin
             then
               begin
                 Resetkeypressed := false ;
-                ResetKeyKIM1 ;
+                Reset6502 ;
               end;
         end;
       Application.ProcessMessages ;
@@ -1359,12 +1359,9 @@ var
 
 begin
    dword := 0 ;
-   if ValidateHexWord(dword, ePC.text) and (dword <> PC)
+   if ValidateHexWord(dword, ePC.text)
     then
-      begin
-        PC := dword ;
-        WaitingForInterrupt := False ;
-      end ;
+      PC := dword ;
 
    RefreshProcessorstatus ;
    if FwatchBreak.ctrace.checked and tracefileopen

@@ -1821,7 +1821,6 @@ begin
   stoprunkey := false ;
   Fdebugwindow.trun.visible := true ;
   PC := $1C4F ;
-  WaitingForInterrupt := false ;
   while not stoprunkey do
     begin
       if SlowDown
@@ -1834,7 +1833,7 @@ begin
             then
               begin
                 Resetkeypressed := false ;
-                ResetKeyKIM1 ;
+                Reset6502 ;
               end;
           if NMIkeypressed
             then
