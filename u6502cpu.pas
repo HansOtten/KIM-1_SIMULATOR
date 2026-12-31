@@ -151,7 +151,7 @@ procedure NMI6502;
 procedure IRQ;
 procedure SetZero(const Value: boolean);
 procedure SetNegative(const Value: boolean);
-function IsInterruptSet: boolean;
+function IsInterruptSet: boolean; inline;
 implementation
 
 uses

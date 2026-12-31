@@ -55,7 +55,7 @@ type
     procedure NoteRead;
     procedure Start(AChar: Char; ABitTime: Integer);
     function Level: Byte;
-    function Tick(ACycles: Integer): Boolean;
+    function Tick(ACycles: Integer): Boolean; inline;
 
     { A character is being sent }
     property Active: Boolean read FActive;
@@ -68,7 +68,6 @@ type
 implementation
 
 const
-  FrameBits = 10;
   { A loop that waits for a start bit reads the line every 10 to 20 cycles.
     MS BASIC takes about 100 or more between two tests for a break. }
   MaxLoopCycles = 50;
@@ -115,6 +114,8 @@ end;
 
 { Return True when the frame ends in this tick }
 function TTtyRxLine.Tick(ACycles: Integer): Boolean;
+const
+  FrameBits = 10;
 begin
   Inc(FSinceRead, ACycles);
   if not FActive then

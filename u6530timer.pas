@@ -63,7 +63,7 @@ type
     procedure Reset;
     procedure WriteRegister(AAddress: Word; AData: Byte);
     function ReadRegister(AAddress: Word): Byte;
-    procedure Tick(ACycles: Integer);
+    procedure Tick(ACycles: Integer); inline;
 
     property IrqLine: Integer read FIrqLine;
     property Counter: Byte read FCounter;
