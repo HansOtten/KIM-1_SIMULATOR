@@ -80,9 +80,6 @@ type
     lblK1013Disk2: TLabel;
     lblK1013Disk3: TLabel;
     cbOptionSwitch: TCheckBox;
-    gbRRIOTIrq: TGroupBox;
-    cbRRIOT002Irq: TCheckBox;
-    cbRRIOT003Irq: TCheckBox;
     rbAmberScheme: TRadioButton;
     lblCustomScheme: TLabel;
     rbCustomScheme: TRadioButton;
@@ -143,8 +140,6 @@ type
     procedure rgBaseVideoAddressClick(Sender: TObject);
     procedure rgStretchClick(Sender: TObject);
     procedure cbOptionSwitchClick(Sender: TObject);
-    procedure cbRRIOT002IrqClick(Sender: TObject);
-    procedure cbRRIOT003IrqClick(Sender: TObject);
     procedure cbK1008UseConsoleColorsClick(Sender: TObject);
 
     procedure btnSDShieldDisk0Click(Sender: TObject);
@@ -196,8 +191,6 @@ type
     procedure SetSDShieldEnabledCaption(AEnabled: Boolean);
     procedure SetTapeEnabledCaption(AEnabled: Boolean);
     procedure LoadConsoleSchemesUI;
-    procedure ApplyRRIOTIrqConfig;
-    procedure LoadRRIOTIrqUI;
     procedure ConfigSchemeClick(AScheme: TSchemeType; ALabel: TLabel; ARadioButton: TRadioButton);
 
   public
@@ -292,7 +285,6 @@ begin
   edtK1013DiskImagesDir.Text := GetK1013Images;
   cbOptionSwitch.Checked := False;
   cbK1008UseConsoleColors.Checked := False;
-  LoadRRIOTIrqUI;
 
   if WasSDShieldEnabled then
   begin
@@ -620,7 +612,6 @@ begin
   ImdController.SetDiskImagesDir(edtK1013DiskImagesDir.Text);
   cbOptionSwitch.Checked := GetK1013OptionSwitch;
   cbK1008UseConsoleColors.Checked := GetK1008UseConsoleColors;
-  LoadRRIOTIrqUI;
 
   { Initialize ComboBoxes with valid addresses }
   cmbUserBlock.Items.Text := '$2000' + LineEnding + '$4000' + LineEnding + '$6000' + LineEnding + '$8000' + LineEnding + '$A000' + LineEnding + '$C000' + LineEnding + '$E000';
@@ -706,31 +697,6 @@ begin
   SetK1013OptionSwitch(cbOptionSwitch.Checked);
   if K1013Enabled then
     K1013FDC.SetOptionSwitch(cbOptionSwitch.Checked);
-end;
-
-procedure Tfsettings.ApplyRRIOTIrqConfig;
-begin
-  IrqBus.SetConnected(Timer002.IrqLine, GetRRIOT002Irq);
-  IrqBus.SetConnected(Timer003.IrqLine, GetRRIOT003Irq);
-end;
-
-procedure Tfsettings.LoadRRIOTIrqUI;
-begin
-  cbRRIOT002Irq.Checked := GetRRIOT002Irq;
-  cbRRIOT003Irq.Checked := GetRRIOT003Irq;
-  ApplyRRIOTIrqConfig;
-end;
-
-procedure Tfsettings.cbRRIOT002IrqClick(Sender: TObject);
-begin
-  SetRRIOT002Irq(cbRRIOT002Irq.Checked);
-  ApplyRRIOTIrqConfig;
-end;
-
-procedure Tfsettings.cbRRIOT003IrqClick(Sender: TObject);
-begin
-  SetRRIOT003Irq(cbRRIOT003Irq.Checked);
-  ApplyRRIOTIrqConfig;
 end;
 
 procedure Tfsettings.cbK1008UseConsoleColorsClick(Sender: TObject);
