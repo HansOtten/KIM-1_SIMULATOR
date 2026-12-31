@@ -126,7 +126,7 @@ procedure SetConsoleConfig(AFColor, ABColor: TColor);
 implementation
 {$R *.lfm}
 
-uses ukim1, uconfig;
+uses ukim1;
 
 const
   MaxLines       = 24;
@@ -243,7 +243,7 @@ var
   LastClickTime : DWord;
   ClickCount    : Integer;
 
-  { Paste queue, which also holds the keys typed ahead }
+  { Paste queue }
   PasteQueue : string;
   PasteIndex : Integer;
 
@@ -1392,29 +1392,6 @@ begin
   end;
 end;
 
-function QueuePending: Boolean;
-begin
-  Result := (PasteQueue <> '') and (PasteIndex <= Length(PasteQueue));
-end;
-
-{ Store a key for VT_Readkey. It goes to the queue while the queue is in use
-  and, with the type-ahead buffer, while the previous key is still unread. }
-procedure ReceiveKey(Kar: Char);
-begin
-  if QueuePending then
-    PasteQueue := PasteQueue + Kar
-  else if KeyAvailable and GetConsoleTypeAhead then
-  begin
-    PasteQueue := Kar;
-    PasteIndex := 1;
-  end
-  else
-  begin
-    lastKey      := Kar;
-    KeyAvailable := True;
-  end;
-end;
-
 { Copy the selected text stream to the clipboard.
   Each row is right-trimmed before joining because the terminal buffer always
   pads every line with spaces up to MaxRows. }
@@ -1948,7 +1925,13 @@ begin
   { Changed Key produces a control code — process and consume it. }
   if Key < $20 then
   begin
-    ReceiveKey(Chr(Key and $7F));
+    if (PasteQueue <> '') and (PasteIndex <= Length(PasteQueue)) then
+      PasteQueue := PasteQueue + Chr(Key and $7F)
+    else
+    begin
+      lastKey      := Chr(Key and $7F);
+      KeyAvailable := True;
+    end;
     if Chr(Key and $7F) = Chr(3) then VT_Break := True;
     Key := 0;  { Prevent OnUTF8KeyPress from also firing. }
   end;
@@ -1960,7 +1943,13 @@ procedure TFconsole.FormUTF8KeyPress(Sender: TObject; var UTF8Key: TUTF8Char);
 begin
   if ScrollOffset > 0 then ApplyScrollOffset(0);
   if Length(UTF8Key) <> 1 then Exit;
-  ReceiveKey(UTF8Key[1]);
+  if (PasteQueue <> '') and (PasteIndex <= Length(PasteQueue)) then
+    PasteQueue := PasteQueue + UTF8Key[1]
+  else
+  begin
+    lastKey      := UTF8Key[1];
+    KeyAvailable := True;
+  end;
   UTF8Key := '';  { Mark as consumed. }
 end;
 
@@ -2083,7 +2072,7 @@ begin
     VT_Readkey   := lastKey;
     KeyAvailable := False;
     lastKey      := Chr(0);
-    if QueuePending then
+    if (PasteQueue <> '') and (PasteIndex <= Length(PasteQueue)) then
       FeedNextFromQueue;
   end;
 end;
