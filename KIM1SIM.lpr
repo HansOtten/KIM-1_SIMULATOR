@@ -98,7 +98,12 @@ V2.3.0 June 2026 update by Eduardo Casino
     - Settings now persistent to all settings.
     - Color picker for console in settings with 4 schemes
 V2.3.1 July 2026  Text in Setting for Focal break to generic
-V2.4.0 Nov 2026 updated save/load hex formats
+V2.4.0 Nov 2026 fixes save/load hex formats, VT100 fixes
+V2.5.0 CPU emulation perfected (Klaus Dormann), cycle counts fixes
+       geckos support by Eduardo:
+       - irq/timer support 6532
+       - tty serial fix
+       - type ahead buffer
 }
 
 {$mode objfpc}{$H+}

@@ -1,6 +1,6 @@
 # KIM-1 Simulator
 
-Hans Otten, Eduardo Casino 2019-2026, Version 2.4.0. 
+Hans Otten, Eduardo Casino 2019-2026, Version 2.5.0. 
 
 Changelog at bottom.
 
@@ -25,7 +25,7 @@ Applicable license: MIT license
 
 The KIM-1 simulator is written for my personal use to aid me in developing and testing software for the KIM-1. It is not meant to be a cycle exact complete KIM-1 emulation. Instead it shows as much as possible what is happening inside. So do not expect it to run the typical KIM games on the LED and Keypad.
 
-Just for fun and a tribute, it looks and feels and functions as a real KIM-1. The debugger is what the purpose of this program is. The program is developed on Windows 10/11 (32 bit executable) and tested and compiled on Ubuntu 20.04.3 LTS. Since source is available, it will run anywhere Lazarus IDE is available.
+Just for fun and a tribute, it looks and feels and functions as a real KIM-1. . The program is cross platform. Since source is available, it will run anywhere Lazarus IDE is available.
 
 ### What is simulated
 
@@ -37,6 +37,10 @@ Just for fun and a tribute, it looks and feels and functions as a real KIM-1. Th
 - The suppress 'echo TTYecho' hardware
 - The TTY/LED input bit
 - KIM-1 Tape load and save to audio
+- K-1013 floppy driver
+- SD card driver
+- Corsham SD card driver
+
 
 ### Limitations
 
@@ -47,13 +51,10 @@ What the KIM-1 Simulator does not do as the real KIM-1:
 - The upper pages are not mapped to the lower pages as in most KIM-1 configurations. The vectors at FFFA etc are pointing to the KIM-1 ROM vectors, so RESET, NMI and IRQ work.
 - Tape hardware is not emulated.
 - No hardware single-step via NMI, the debugger has much better facilities for that.
-- The CPU runs as fast as the host CPU allows, and lets the host operating system do some work like key and display and other applications running and continue the emulation loop until the user stops the 6502 CPU.
+- The CPU runs as fast as the host CPU allows, or is limited to around 1 MHz. The 6502 lets the host operating system do some work like key and display and other applications running and continue the emulation loop until the user stops the 6502 CPU.
   - The speed is therefore dependent on the host CPU. Running the classic Clock program, showing a HHMMSS clock on the LEDs, on my Intel Core i7 one minute real time has the clock show 1 hour 37 minutes.
-  - On a Raspberry Pi 400 1 minute real time is 17 minutes. I suspect the CPU emulation itself is a factor faster, lighting the LEDs is quite expensive in performance.
   - The CPU is halted every 1000 clock ticks to give the GUI of the program a chance to handle mouse and keyboard and screen updates like the stop key.
-  - This works well on the Intel PC, the Raspberry is sluggish in responding to GUI events if in keypad/LED mode.
-  - In a future version this will be changed to either a setting or a multithreaded application.
-- The CPU emulation may not be perfect, only valid and documented opcodes are implemented, especially ADC and SBC have many, not emulated here, undocumented issues.
+- The CPU emulation is perfect and cycle correct,  only valid and documented opcodes of 6502 (and 65C02) are implemented.
 - The 6530 timers are the only IRQ sources. NMI key works, as does Reset.
 
 ### Enhancements
@@ -69,11 +70,13 @@ The KIM-1 Simulator is a KIM-1 with:
 - LEDs and switches to the user RRIOT Port A and B
 - Switch between TTY and LED/keypad
 - Emulation of the hardware echo of TTY console input, and echo suppression trick
+- K-1008 MTU Video Display
+- K-1013 MTU floppy controller
+- SD card or Corsham SD card at PIA ports
 
-### To do, planned expansions after version 1.0
+### To do, planned expansions after version 2.5.0
 
-- Testing and bugfixing
-- Better documentation ...
+Perfect the simulation, make it the preferred platform for testing KIm-1 programs
 
 ## Installation
 
@@ -91,26 +94,22 @@ For high DPI screens change the Properties of `KIM1SIM.EXE`, Compatibility setti
 
 Execute `KIM1SIM` from the Ubuntu folder. Works fine on a modern PC.
 
-**Note** that the font used is Courier New. Install ttf `cour.ttf` on Linux in `/home/<user>/.fonts` to prevent substitution with artifacts.
 
 ### Other platforms
 
-Install Lazarus (Version 2 or higher) and build from source.
+Install Lazarus (Version 3 or higher) and build from source.
 No extra packages are required, just a standard Lazarus.
 Open the project `KIM1SIM.LPI` and do Run - Build to get an executable.
 
-This works for macOS as has been reported. Compile on an Intel Mac, runs on Intel and M1.
-Also note you need the app (start this), the exe you move the version you can build with Lazarus.
 
 ### After installation
 
-Start the KIM-1 Simulator and choose Settings to
+Start the KIM-1 Simulator and choose Settings to change what you want. Settings are saved.
 
-- **set the default working directory**. Otherwise files may appear at locations you do not want!
 
 ## How to use as KIM-1
 
-Start the emulator main program and push the 'Run' icon. Then press the RS key on the keyboard (or type R).
+Start the emulator main program and push the 'Run' icon. T
 After that the LEDs awake and the keyboard is operational as a KIM-1.
 
 ```
@@ -213,104 +212,11 @@ This is in fact the same functionality as a teletype with high speed papertape p
 
 ## The console
 
-The console is an emulation video terminal (ANSI color, subset) connected to an ACIA (a Motorola 6850) in the KIM-1. The KIM Monitor is patched to send or receive via the ACIA and is transparent to the user of the KIM-1 I/O routines (even the quirks like flags and returned register values!)
-
-Keyboard input, when the console window has focus, is sent to the serial input of the ACIA. No local echo. The KIM-1 monitor only accepts uppercase (hint: Caps Lock!), user programs are free to use upper or lowercase.
-
-Characters sent to the ACIA output are received by the console window and handled as a VT100 would do, a subset of the ANSI/VT100 is implemented.
-All keys of the PC are usable, SHIFT works. Note the translation of codes from the PC keyboard to ASCII characters is for the keyboard chosen in Settings.
-Other mappings are possible by changing the routine in `console.pas`: `procedure TFconsole.FormKeyDown`.
-
-Received characters by the console are handled as follows, a subset of the ANSI set.
-
-Single control character:
-
-```
-$01 : CursorHome
-$04 : CursorRight
-$05 : CursorUp
-BS  : Backspace
-TB  : Tab
-LF  : LineFeed
-FF  : ClearScreen
-CR  : CarriageReturn
-$13 : CursorLeft
-$16 : DeleteToEndofLine
-$18 : CursorDown
-DEL : Backspace
-
-ESC sequences
-
-ESC[K             Clear from cursor to the end of the line
-ESC[0K            Clear from cursor to the end of the line
-ESC[1K            Clear from the beginning of the current line to the cursor
-ESC[2K            Clear the whole line
-ESC[J             Clear the screen from cursor
-ESC[0J            Clear the screen from cursor
-ESC[1J            Clear the screen until cursor position
-ESC[2J            Clear the screen and move the cursor to 0-0, defined sprites are removed, loaded bitmaps are kept
-
-Insert / Delete
-
-ESC[1@            Insert a blank character position (shift line to the right)
-ESC[1P            Delete a character position (shift line to the left)
-ESC[1L            Insert blank line at current row (shift screen down)
-ESC[1M            Delete the current line (shift screen up)
-
-Move cursor
-
-ESC[H             Move to 0-0
-ESC[f             Move to 0-0
-ESC[s             Save the cursor position
-ESC[u             Move cursor to previously saved position
-ESC[(Row);(Col)H  Move to row,column
-ESC[(Row);(Col)f  Move to row,column
-ESC[nA            Move the cursor up n lines
-ESC[nB            Move the cursor down n lines
-ESC[nC            Move the cursor forward n characters
-ESC[nD            Move the cursor backward n characters
-
-Attributes
-
-ESC[m             Reset all attributes
-ESC[0m            Reset all attributes
-ESC[1m            bold
-ESC[4m            underline
-ESC[5m            italics
-ESC[7m            Turn on reverse color
-ESC[27m           Turn off reverse color
-```
-
-Color attributes:
-
-| color   | FG        | BG        | FG high   | BG high    |
-|---------|-----------|-----------|-----------|------------|
-| black   | `ESC[30m` | `ESC[40m` | `ESC[90m` | `ESC[100m` |
-| red     | `ESC[31m` | `ESC[41m` | `ESC[91m` | `ESC[101m` |
-| green   | `ESC[32m` | `ESC[42m` | `ESC[92m` | `ESC[102m` |
-| yellow  | `ESC[33m` | `ESC[43m` | `ESC[93m` | `ESC[103m` |
-| blue    | `ESC[34m` | `ESC[44m` | `ESC[94m` | `ESC[104m` |
-| magenta | `ESC[35m` | `ESC[45m` | `ESC[95m` | `ESC[105m` |
-| cyan    | `ESC[36m` | `ESC[46m` | `ESC[96m` | `ESC[106m` |
-| white   | `ESC[37m` | `ESC[47m` | `ESC[97m` | `ESC[107m` |
-
-FG = foreground, BG = background, High = higher intensity
-
-Printable character (>= $20): placed on screen where the cursor is, cursor moved to next position.
-Wrap around at end of line, screen scroll up when bottom line is reached.
+The console is an emulation video terminal VT100 (ANSI color, subset) compatible
 
 ### Console and the keyboard
 
-Handling different keyboard layouts and platform independent development is a nightmare! The Console in Version 1 and below is built for the US International keyboard, the only type I use.
-Since then some more keyboard layouts are added, you can select from the Settings.
-
-This means the key code translation is fine for a-z, A-Z, 0-9, with NumLock also for the numeric keyboard, backspace, delete and other control characters. Fine for the KIM-1 monitor.
-
-The key code translation is now not optimal for keyboards with other layouts, characters like `[]{}\|;:'",<.>/?!@#$%~^&*()_+` are possibly mapped wrong.
-
-This can be fixed in a newer version by letting the user select a keyboard layout. But I do not have all those keyboards and the information on the internet is confusing.
-So I built a test program to let you help me: Testkeydown. Fill in the type of your keyboard, press at least the `[]{}\|;:'",<.>/?!@#$%~^&*()_+` keys, set Num Lock and press the numeric keyboard.
-Save to the file `keydowntestfile.txt` and send it to me at h.otten (fill in here at sign) hansotten.nl so that I can add your variant to the Simulator.
+The console uses the keyboard settings of the host, all satndard ASCII 7 bit characters can be used.
 
 ## The debugger
 
@@ -371,29 +277,9 @@ Only when running Focal! Set to Normal break testing for e.g. MS Basic. This set
 
 In the Setup archive a folder with TTY programs is collected. Note that manuals etc are on the [Retro website](http://retro.hansotten.nl/6502-sbc/kim-1-manuals-and-software/kim-1-software/).
 
-| File | Load | Start | Description |
-|------|------|-------|-------------|
-| `kb9.bin` | 2000 | $4065 | Microsoft KIM-1 Basic 9 digits (uppercase only, set 00F1 to 0) |
-| `kb6.bin` | 2000 | $3D50 | Microsoft KIM-1 Basic 6 digits (uppercase only, ROR instruction patched + CLD) |
-| `kb9V2.bin` | 2000 | $3F8E | Microsoft KIM-1 Basic 9 digits (uppercase only, ROR instruction patched + CLD) |
-| `kimGFX.BIN` | 2000 | 2000 | Demo for K-1008 video display, Dave Plummer |
-| `kimGFX1.BIN` | 2000 | 2000 | Demo for K-1008 video display, Dave Plummer |
-| `kim1sim6502test.ihex` | | 2000 | 65(C)02 opcode test (lower case y/n) |
-
-Focal folder (set the Focal V3D break setting in Settings):
-
-| File | Load | Start |
-|------|------|-------|
-| `focalzp.bin` | $0000 | |
-| `focalm.bin` | $2000 | 2000 |
-
-Printing disassembler:
-
-| File | Start |
-|------|-------|
-| `PRDISV3.PAP` | B000 |
-
 ## Compiling and building the simulator from source
+
+Start Lazarus and open KIM1SIM.lpi
 
 ### Prerequisites
 
@@ -530,3 +416,35 @@ The folder `K-1008 load C Header` contains the Free Pascal source and original J
 - V1.3.2 K-1008 images can be loaded from C header files images with GIMP
 - V1.3.3 K-1008 images can be shown in normal window or stretched to correct aspect ratio
 - V1.3.4 August 31 Read text file to console improved, improved K-1008 settings
+V 1.3.5 October 2 2023 Read text file to console for UNIX and DOS line endings. K-1008 form has borders
+            Search in Memory, Fill memory and Move/copy memory added to Debugger menu
+V 1.3.6 October 10 Added Commodore PRG formatted files (binary, starts with load address low byte, high byte
+V 1.3.7 October 10 Added Commodore PRG formatted files (binary, starts with load address low byte, high byte
+V 1.3.8 November 29 Console accepts only ASCII 32-126 printable characters, multiple part file load first parts end address fixed
+                    Forms now shown on taskbar
+V1.3.9  December 2023  Bugfixes, images in setup
+V1.4.0  February 2024. Fixes to console escape handling. Improved documentation on ESC sequences , wozmon in settings
+        Console LF add to CR menu in console
+V 1.5.0 Moved support ROM to 1500, freeing RAM to F7FF. Allows KIM-5 Assembler/Editor to load and run
+V 1.5.1 Bug CRLF in console fixed
+V 1.5.2 KIM1SIM ROM moved to $1500
+V 1.5.3 Stripped KIM1SIM ROM to fit in 1500-1600
+V 1.5.4 Tape emulation is a setting now
+        Console windows stays open, LED display off
+V 1.6.0 Serial port input/output added
+V2.0.0 March 2026 SD Card/RTC Shield emulation with CP/M-65 and xKIM added by Eduardo Casino.
+    Universal keyboard driver, no more language keyboard settings
+V2.1.0 April 2026 K-1013 CP/M-65 and CODOS emulation by Eduardo Casino
+V2.3.0 June 2026 update by Eduardo Casino
+    - Console has cut and paste facilities for text
+    - Console is now a complete VT100 emulator with color.
+    - K-1008 improved speed.
+    - Settings now persistent to all settings.
+    - Color picker for console in settings with 4 schemes
+V2.3.1 July 2026  Text in Setting for Focal break to generic
+V2.4.0 Nov 2026 fixes save/load hex formats, VT100 fixes
+V2.5.0 CPU emulation perfected (Klaus Dormann), cycle counts fixes
+       geckos support by Eduardo:
+       - irq/timer support 6532
+       - tty serial fix
+       - type ahead buffer        

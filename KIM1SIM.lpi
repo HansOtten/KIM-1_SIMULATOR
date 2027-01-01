@@ -17,7 +17,6 @@
         <TextName Value="KIM1SIM"/>
         <TextDesc Value="KIM-1 Simulator"/>
       </XPManifest>
-      <Icon Value="0"/>
       <Resources Count="1">
         <Resource_0 FileName="Hack-VT100-Regular.ttf" Type="RCDATA" ResourceName="HACK-VT100-REGULAR"/>
       </Resources>
@@ -25,7 +24,7 @@
     <VersionInfo>
       <UseVersionInfo Value="True"/>
       <MajorVersionNr Value="2"/>
-      <MinorVersionNr Value="4"/>
+      <MinorVersionNr Value="5"/>
       <StringTable CompanyName="Hans Otten Eduardo Casino" LegalCopyright="MIT license Hans Otten" ProductVersion="2.4.0"/>
     </VersionInfo>
     <BuildModes Count="1">
