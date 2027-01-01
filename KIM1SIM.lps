@@ -34,7 +34,7 @@
         <ResourceBaseClass Value="Form"/>
         <IsVisibleTab Value="True"/>
         <EditorIndex Value="2"/>
-        <TopLine Value="16"/>
+        <TopLine Value="22"/>
         <CursorPos Y="45"/>
         <UsageCount Value="22"/>
         <Loaded Value="True"/>

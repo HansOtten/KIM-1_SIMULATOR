@@ -35,6 +35,24 @@ unit uconsole;
   V1.1 April 2021  some bugs removed, callable from KIM-1
   V1.2 February 2022  VT100 subset handling
   V1.3 Usable as unit, KIM-1 and TIM Simulator uses.
+  V1.4 December 2026  VT100 fixes, for full screen editors:
+       - insert/delete line and character and erase screen are repainted
+       - ESC D, ESC E and ESC M scroll at the borders of the scroll region
+       - LF, ESC D and ESC M keep the column, also when the screen scrolls
+       - ESC[J clears the whole screen, not only the scroll region
+       - ESC[1K and ESC[1J also clear the cursor position
+       - insert/delete line only in the scroll region
+       - the character set moves with the characters
+       - BackspaceErases: see the constant
+  V1.5 January 2027  more VT100 fixes:
+       - the cursor stays in the last column, the wrap comes with the next
+         printable character, so the corner can be written without a scroll
+       - ESC[nH without a column is column 1, not the one of the last time
+       - ESC[A to ESC[D, ESC[L, ESC[P and ESC[@ without a number, or with 0,
+         are 1
+       - BS and DEL no longer erase, see BackspaceErases
+       - line drawing characters are drawn as pixels, they join exactly
+       - characters are clipped to their cell, they leave no dots behind
 
   Public API (interface section):
     procedure VT_ShowChar(kar: char)    show char at current cursor position
@@ -149,6 +167,10 @@ const
   SO             = $0E;
   SI             = $0F;
   CCursor        = '_';
+  { True : BS and DEL erase the character at the cursor and move left, as it
+           was before V1.5
+    False: they only move left, as a real VT100 does for BS }
+  BackspaceErases = False;
   InitFColor     = TColor($89FDAF);
   InitBColor     = clBlack;
   FontName       = 'Hack VT100';
@@ -190,6 +212,7 @@ type
 var
   { Active terminal state }
   MCursor        : TMCursor;
+  WrapPending    : Boolean;  { last column written, wrap at the next character }
   TerminalState  : TTerminalState;
   CStyle         : TConsoleStyles;
   FColor, BColor : TColor;
@@ -359,7 +382,6 @@ begin
   VT_Break  := False;
   LoadTextOpen := False;
 
-  Reset_VT;
   SetConsoleConfig(InitFColor, InitBColor);
   BuildGraphicsMap;
 end;
@@ -478,7 +500,6 @@ procedure VT_ShowChar(kar: Char);
         ConsoleCharSet[ScrollBottom, Row] := csASCII;
       end;
       MCursor.Line := ScrollBottom;
-      MCursor.Row  := 1;
     end;
   end;
 
@@ -507,19 +528,9 @@ procedure VT_ShowChar(kar: Char);
     { Guard: only printable 7-bit ASCII enters the screen buffer. }
     if (Ord(kar) < 32) or (Ord(kar) > 127) then
       Exit;
-    ConsoleText[MCursor.Line, MCursor.Row]    := kar;
-    ConsoleFColor[MCursor.Line, MCursor.Row]  := FColor;
-    ConsoleBColor[MCursor.Line, MCursor.Row]  := BColor;
-    ConsoleStyle[MCursor.Line, MCursor.Row]   := CStyle;
-    CellDirty[MCursor.Line, MCursor.Row]      := True;
-    if UseGraphics then
-      ConsoleCharSet[MCursor.Line, MCursor.Row] := csGraphics
-    else
-      ConsoleCharSet[MCursor.Line, MCursor.Row] := csASCII;
-
-    Inc(MCursor.Row);
-    if MCursor.Row > MaxRows then
+    if WrapPending then
     begin
+      WrapPending := False;
       MCursor.Row := 1;
       if (MCursor.Line >= ScrollTop) and (MCursor.Line <= ScrollBottom) then
       begin
@@ -530,6 +541,21 @@ procedure VT_ShowChar(kar: Char);
       else if MCursor.Line < MaxLines then
         Inc(MCursor.Line);
     end;
+    ConsoleText[MCursor.Line, MCursor.Row]    := kar;
+    ConsoleFColor[MCursor.Line, MCursor.Row]  := FColor;
+    ConsoleBColor[MCursor.Line, MCursor.Row]  := BColor;
+    ConsoleStyle[MCursor.Line, MCursor.Row]   := CStyle;
+    CellDirty[MCursor.Line, MCursor.Row]      := True;
+    if UseGraphics then
+      ConsoleCharSet[MCursor.Line, MCursor.Row] := csGraphics
+    else
+      ConsoleCharSet[MCursor.Line, MCursor.Row] := csASCII;
+
+    { As in a VT100 the cursor stays in the last column. }
+    if MCursor.Row < MaxRows then
+      Inc(MCursor.Row)
+    else
+      WrapPending := True;
   end;
 
   procedure CarriageReturn;
@@ -581,7 +607,7 @@ procedure VT_ShowChar(kar: Char);
   var
     Row: Integer;
   begin
-    for Row := 1 to MCursor.Row - 1 do
+    for Row := 1 to MCursor.Row do   { including the cursor position }
     begin
       ConsoleText[MCursor.Line, Row]   := ClearChar;
       ConsoleFColor[MCursor.Line, Row] := FColor;
@@ -610,11 +636,14 @@ procedure VT_ShowChar(kar: Char);
   begin
     if MCursor.Row > 1 then
     begin
-      ConsoleText[MCursor.Line, MCursor.Row]   := ClearChar;
-      ConsoleFColor[MCursor.Line, MCursor.Row] := FColor;
-      ConsoleBColor[MCursor.Line, MCursor.Row] := BColor;
-      ConsoleStyle[MCursor.Line, MCursor.Row]  := CStyle;
-      CellDirty[MCursor.Line, MCursor.Row]     := True;
+      if BackspaceErases then
+      begin
+        ConsoleText[MCursor.Line, MCursor.Row]   := ClearChar;
+        ConsoleFColor[MCursor.Line, MCursor.Row] := FColor;
+        ConsoleBColor[MCursor.Line, MCursor.Row] := BColor;
+        ConsoleStyle[MCursor.Line, MCursor.Row]  := CStyle;
+        CellDirty[MCursor.Line, MCursor.Row]     := True;
+      end;
       Dec(MCursor.Row);
     end;
   end;
@@ -629,7 +658,16 @@ procedure VT_ShowChar(kar: Char);
       ConsoleFColor[MCursor.Line, Row] := ConsoleFColor[MCursor.Line, Row + 1];
       ConsoleBColor[MCursor.Line, Row] := ConsoleBColor[MCursor.Line, Row + 1];
       ConsoleStyle[MCursor.Line, Row]  := ConsoleStyle[MCursor.Line, Row + 1];
+      ConsoleCharSet[MCursor.Line, Row] := ConsoleCharSet[MCursor.Line, Row + 1];
+      CellDirty[MCursor.Line, Row]     := True;
     end;
+    { The last column becomes blank. }
+    ConsoleText[MCursor.Line, MaxRows]    := ClearChar;
+    ConsoleFColor[MCursor.Line, MaxRows]  := FColor;
+    ConsoleBColor[MCursor.Line, MaxRows]  := BColor;
+    ConsoleStyle[MCursor.Line, MaxRows]   := CStyle;
+    ConsoleCharSet[MCursor.Line, MaxRows] := csASCII;
+    CellDirty[MCursor.Line, MaxRows]      := True;
   end;
 
   procedure DeleteToEndOfScreen;
@@ -637,14 +675,16 @@ procedure VT_ShowChar(kar: Char);
     Line, Row: Integer;
   begin
     DeleteToEndOfLine;
-    if MCursor.Line < ScrollBottom then
-      for Line := MCursor.Line + 1 to ScrollBottom do
+    if MCursor.Line < MaxLines then
+      for Line := MCursor.Line + 1 to MaxLines do
         for Row := 1 to MaxRows do
         begin
           ConsoleText[Line, Row]   := ClearChar;
           ConsoleFColor[Line, Row] := FColor;
           ConsoleBColor[Line, Row] := BColor;
           ConsoleStyle[Line, Row]  := CStyle;
+          ConsoleCharSet[Line, Row] := csASCII;
+          CellDirty[Line, Row]     := True;
         end;
   end;
 
@@ -653,14 +693,16 @@ procedure VT_ShowChar(kar: Char);
     Line, Row: Integer;
   begin
     DeleteToBeginOfLine;
-    if MCursor.Line > ScrollTop then
-      for Line := ScrollTop to MCursor.Line - 1 do
+    if MCursor.Line > 1 then
+      for Line := 1 to MCursor.Line - 1 do
         for Row := 1 to MaxRows do
         begin
           ConsoleText[Line, Row]   := ClearChar;
           ConsoleFColor[Line, Row] := FColor;
           ConsoleBColor[Line, Row] := BColor;
           ConsoleStyle[Line, Row]  := CStyle;
+          ConsoleCharSet[Line, Row] := csASCII;
+          CellDirty[Line, Row]     := True;
         end;
   end;
 
@@ -687,23 +729,31 @@ procedure VT_ShowChar(kar: Char);
       ConsoleFColor[MCursor.Line, Row] := ConsoleFColor[MCursor.Line, Row - 1];
       ConsoleBColor[MCursor.Line, Row] := ConsoleBColor[MCursor.Line, Row - 1];
       ConsoleStyle[MCursor.Line, Row]  := ConsoleStyle[MCursor.Line, Row - 1];
+      ConsoleCharSet[MCursor.Line, Row] := ConsoleCharSet[MCursor.Line, Row - 1];
+      CellDirty[MCursor.Line, Row]     := True;
     end;
-    ConsoleText[MCursor.Line, MCursor.Row]   := ClearChar;
-    ConsoleFColor[MCursor.Line, MCursor.Row] := FColor;
-    ConsoleBColor[MCursor.Line, MCursor.Row] := BColor;
-    ConsoleStyle[MCursor.Line, MCursor.Row]  := CStyle;
+    ConsoleText[MCursor.Line, MCursor.Row]    := ClearChar;
+    ConsoleFColor[MCursor.Line, MCursor.Row]  := FColor;
+    ConsoleBColor[MCursor.Line, MCursor.Row]  := BColor;
+    ConsoleStyle[MCursor.Line, MCursor.Row]   := CStyle;
+    ConsoleCharSet[MCursor.Line, MCursor.Row] := csASCII;
+    CellDirty[MCursor.Line, MCursor.Row]      := True;
   end;
 
   procedure InsertLineScrollDown;
   var
     Line, Row: Integer;
   begin
+    { Only inside the scroll region. }
+    if (MCursor.Line < ScrollTop) or (MCursor.Line > ScrollBottom) then Exit;
+    FullRedraw := True;
     for Line := ScrollBottom downto MCursor.Line + 1 do
     begin
       ConsoleText[Line]   := ConsoleText[Line - 1];
       ConsoleFColor[Line] := ConsoleFColor[Line - 1];
       ConsoleBColor[Line] := ConsoleBColor[Line - 1];
       ConsoleStyle[Line]  := ConsoleStyle[Line - 1];
+      ConsoleCharSet[Line] := ConsoleCharSet[Line - 1];
     end;
     for Row := 1 to MaxRows do
     begin
@@ -711,6 +761,7 @@ procedure VT_ShowChar(kar: Char);
       ConsoleFColor[MCursor.Line, Row] := FColor;
       ConsoleBColor[MCursor.Line, Row] := BColor;
       ConsoleStyle[MCursor.Line, Row]  := CStyle;
+      ConsoleCharSet[MCursor.Line, Row] := csASCII;
     end;
   end;
 
@@ -718,12 +769,16 @@ procedure VT_ShowChar(kar: Char);
   var
     Line, Row: Integer;
   begin
+    { Only inside the scroll region. }
+    if (MCursor.Line < ScrollTop) or (MCursor.Line > ScrollBottom) then Exit;
+    FullRedraw := True;
     for Line := MCursor.Line to ScrollBottom - 1 do
     begin
       ConsoleText[Line]   := ConsoleText[Line + 1];
       ConsoleFColor[Line] := ConsoleFColor[Line + 1];
       ConsoleBColor[Line] := ConsoleBColor[Line + 1];
       ConsoleStyle[Line]  := ConsoleStyle[Line + 1];
+      ConsoleCharSet[Line] := ConsoleCharSet[Line + 1];
     end;
     for Row := 1 to MaxRows do
     begin
@@ -731,11 +786,15 @@ procedure VT_ShowChar(kar: Char);
       ConsoleFColor[ScrollBottom, Row] := FColor;
       ConsoleBColor[ScrollBottom, Row] := BColor;
       ConsoleStyle[ScrollBottom, Row]  := CStyle;
+      ConsoleCharSet[ScrollBottom, Row] := csASCII;
     end;
   end;
 
   procedure SetCursorPosition(Line, Row: Integer);
   begin
+    { a missing or zero parameter is 1 }
+    if Line < 1 then Line := 1;
+    if Row  < 1 then Row  := 1;
     if DECOriginMode then
     begin
       MCursor.Line := ScrollTop + Line - 1;
@@ -762,6 +821,7 @@ procedure VT_ShowChar(kar: Char);
       ConsoleFColor[Line] := ConsoleFColor[Line + 1];
       ConsoleBColor[Line] := ConsoleBColor[Line + 1];
       ConsoleStyle[Line]  := ConsoleStyle[Line + 1];
+      ConsoleCharSet[Line] := ConsoleCharSet[Line + 1];
     end;
     for Row := 1 to MaxRows do
     begin
@@ -769,8 +829,8 @@ procedure VT_ShowChar(kar: Char);
       ConsoleFColor[ScrollBottom, Row] := FColor;
       ConsoleBColor[ScrollBottom, Row] := BColor;
       ConsoleStyle[ScrollBottom, Row]  := CStyle;
+      ConsoleCharSet[ScrollBottom, Row] := csASCII;
     end;
-    MCursor.Row  := 1;
     MCursor.Line := ScrollBottom;
   end;
 
@@ -785,6 +845,7 @@ procedure VT_ShowChar(kar: Char);
       ConsoleFColor[Line] := ConsoleFColor[Line - 1];
       ConsoleBColor[Line] := ConsoleBColor[Line - 1];
       ConsoleStyle[Line]  := ConsoleStyle[Line - 1];
+      ConsoleCharSet[Line] := ConsoleCharSet[Line - 1];
     end;
     for Row := 1 to MaxRows do
     begin
@@ -792,19 +853,21 @@ procedure VT_ShowChar(kar: Char);
       ConsoleFColor[ScrollTop, Row] := FColor;
       ConsoleBColor[ScrollTop, Row] := BColor;
       ConsoleStyle[ScrollTop, Row]  := CStyle;
+      ConsoleCharSet[ScrollTop, Row] := csASCII;
     end;
-    MCursor.Row  := 1;
     MCursor.Line := ScrollTop;
   end;
 
   procedure CursorDownScroll;
   begin
-    if MCursor.Line < MaxLines then Inc(MCursor.Line) else ScrollUp;
+    if MCursor.Line = ScrollBottom then ScrollUp
+    else if MCursor.Line < MaxLines then Inc(MCursor.Line);
   end;
 
   procedure CursorUpScroll;
   begin
-    if MCursor.Line > 1 then Dec(MCursor.Line) else ScrollDown;
+    if MCursor.Line = ScrollTop then ScrollDown
+    else if MCursor.Line > 1 then Dec(MCursor.Line);
   end;
 
   procedure Tab;
@@ -842,9 +905,9 @@ procedure VT_ShowChar(kar: Char);
               DesignatingG0 := False;
               TerminalState := CharSetDesignateState;
             end;
-      'D' : begin CursorDownScroll; BackToNormalState; end;
-      'E' : begin CursorDownScroll; CarriageReturn; BackToNormalState; end;
-      'M' : begin CursorUpScroll;   BackToNormalState; end;
+      'D' : begin WrapPending := False; CursorDownScroll; BackToNormalState; end;
+      'E' : begin WrapPending := False; CursorDownScroll; CarriageReturn; BackToNormalState; end;
+      'M' : begin WrapPending := False; CursorUpScroll;   BackToNormalState; end;
       else  BackToNormalState;
     end;
   end;
@@ -868,9 +931,20 @@ procedure VT_ShowChar(kar: Char);
   { Handles the first character of a CSI parameter field (after ESC [).
     Single-byte final bytes that take no parameters are dispatched here with
     their default values. }
+  procedure DoCSIParameterTerminalState; forward;
+
   procedure DoCSITerminalState;
   begin
+    if kar in ['H', 'f', 'J', 'K', 'M', 'c', 'u', 'r'] then
+      WrapPending := False;
     case kar of
+      { these without a parameter are 1 }
+      'A'..'D', 'L', 'P', '@' :
+                 begin
+                   CSIParamCount := 1;
+                   CSIParams[1]  := 1;
+                   DoCSIParameterTerminalState;
+                 end;
       '0'..'9' : begin
                    CSIParamCount := 1;
                    CSIParams[1]  := Ord(kar) - $30;
@@ -924,6 +998,10 @@ procedure VT_ShowChar(kar: Char);
     ReportLine: Integer;
     i         : Integer;
   begin
+    if kar in ['H', 'f', 'A'..'D', 'J', 'K', 'r', 'L', 'P', '@', 'M'] then
+      WrapPending := False;
+    if (kar in ['A'..'D', 'L', 'P', '@', 'M']) and (CSIParams[1] = 0) then
+      CSIParams[1] := 1;
     case kar of
       '0'..'9' :
         begin
@@ -950,6 +1028,9 @@ procedure VT_ShowChar(kar: Char);
       { CUP / HVP: move cursor to (line, column) }
       'H', 'f' :
         begin
+          { ESC [ n H: no column given, do not use the one of the last time }
+          if CSIParamCount < 2 then
+            CSIParams[2] := 1;
           SetCursorPosition(CSIParams[1], CSIParams[2]);
           BackToNormalState;
         end;
@@ -1185,6 +1266,10 @@ begin
       if (Ord(kar) > $1F) and (Ord(kar) <> DEL) then
         Text_On_Console(kar)
       else
+      begin
+        { every control character but these ends a pending wrap }
+        if not (Ord(kar) in [0, $07, SO, SI, ESC]) then
+          WrapPending := False;
         case Ord(kar) of
           $01 : CursorHome;
           $04 : CursorRight;
@@ -1216,6 +1301,7 @@ begin
                 end;
           DEL : Backspace;
         end;
+      end;
     end
     else if TerminalState = EscapeTerminalState         then DoESCTerminalState
     else if TerminalState = CSITerminalState            then DoCSITerminalState
@@ -1534,6 +1620,49 @@ end;
 
 
 
+{ Draw a VT100 line drawing character in the cell at X, Y. As pixels and not
+  with the font: the lines then join exactly with those in the next cells.
+  Returns False for the other characters. }
+function DrawLineChar(Kar: AnsiChar; X, Y: Integer; AColor: TColor;
+                      Bold: Boolean): Boolean;
+const
+  { arms from the centre: 1 = up, 2 = left, 4 = right, 8 = down }
+  Arms : array['j'..'x'] of Byte =
+    ( 3, 10, 12, 5, 15,       { j k l m n }
+      0,  0,  6, 0,  0,       { o p q r s, scan lines but for q }
+     13, 11,  7, 14, 9);      { t u v w x }
+  CX = RowWidth  div 2 - 1;   { lines are 2 pixels wide }
+  CY = RowHeight div 2 - 1;
+  Block = 2;                  { pixels in the checkerboard }
+var
+  A, W, I, J : Integer;
+begin
+  Result := True;
+  W := 2;
+  if Bold then W := 3;
+  case Kar of
+    'a' : for J := 0 to RowHeight div Block - 1 do
+            for I := 0 to RowWidth div Block - 1 do
+              if Odd(I + J) then
+                BGRAFillRect(X + I * Block, Y + J * Block, Block, Block, AColor);
+    'o' : BGRAFillRect(X, Y + CY - 10, RowWidth, W, AColor);
+    'p' : BGRAFillRect(X, Y + CY -  5, RowWidth, W, AColor);
+    'r' : BGRAFillRect(X, Y + CY +  5, RowWidth, W, AColor);
+    's' : BGRAFillRect(X, Y + CY + 10, RowWidth, W, AColor);
+    'j'..'n', 'q', 't'..'x' :
+          begin
+            A := Arms[Kar];
+            if (A and 1) <> 0 then BGRAFillRect(X + CX, Y, W, CY + W, AColor);
+            if (A and 2) <> 0 then BGRAFillRect(X, Y + CY, CX + W, W, AColor);
+            if (A and 4) <> 0 then
+              BGRAFillRect(X + CX, Y + CY, RowWidth - CX, W, AColor);
+            if (A and 8) <> 0 then
+              BGRAFillRect(X + CX, Y + CY, W, RowHeight - CY, AColor);
+          end;
+    else Result := False;
+  end;
+end;
+
 { Rendering routine }
 procedure TFConsole.TextToMon;
 var
@@ -1632,17 +1761,26 @@ begin
         FBitmap.FillRect(X, Y, X + RowWidth, Y + RowHeight,
                          ColorToBGRA(ColorToRGB(TempB)), dmSet);
 
-        { Glyph }
+        { Glyph, clipped to its cell: a smoothed glyph can be a bit wider, and
+          those pixels would stay when the character is erased }
         if OutStr <> '' then
         begin
           Baseline := Y + FFontFace.Ascent;
           FgBGRA   := ColorToBGRA(ColorToRGB(TempF));
 
-          FDrawer.DrawText(OutStr, FFontFace, X, Baseline, FgBGRA);
+          if (pCharSet^[Row] <> csGraphics) or
+             not DrawLineChar(TextChar, X, Y, TempF, csBold in pStyle^[Row]) then
+          begin
+            FBitmap.ClipRect := Rect(X, Y, X + RowWidth, Y + RowHeight);
 
-          { Bold: re-draw shifted one pixel right }
-          if csBold in pStyle^[Row] then
-            FDrawer.DrawText(OutStr, FFontFace, X + 1, Baseline, FgBGRA);
+            FDrawer.DrawText(OutStr, FFontFace, X, Baseline, FgBGRA);
+
+            { Bold: re-draw shifted one pixel right }
+            if csBold in pStyle^[Row] then
+              FDrawer.DrawText(OutStr, FFontFace, X + 1, Baseline, FgBGRA);
+
+            FBitmap.NoClip;
+          end;
 
           { Underline }
           if csUnderline in pStyle^[Row] then
@@ -2109,9 +2247,11 @@ begin
 
   FullRedraw := True;
 
+  MCursor.Character := ClearChar;
   MCursor.Line   := 1;
   MCursor.Row    := 1;
   MCursor.On_Off := False;
+  WrapPending    := False;
 
   CSIParamCount  := 0;
   DECPrivate     := False;
